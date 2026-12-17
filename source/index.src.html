@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สมุดสุขภาพของฉัน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+function __showErr(m){var s=document.getElementById('status');if(s){s.textContent=m;s.hidden=false;s.style.display='block';s.style.fontWeight='600'}}
+setTimeout(function(){if(!window.__appStarted)__showErr('หน้าแอปโหลดไม่ครบ: โค้ดในไฟล์ index.html น่าจะวางไม่ครบหรือวางซ้ำ ให้วางใหม่ทั้งไฟล์ แล้วเช็กว่าบรรทัดสุดท้ายคือ </html>')},4000);
+window.addEventListener('error',function(e){try{var m='เกิดข้อผิดพลาดในหน้าแอป: '+(e.message||'')+(e.lineno?' (บรรทัด '+e.lineno+')':'');window.__appErr=m;if(document.getElementById('status'))__showErr(m);else document.addEventListener('DOMContentLoaded',function(){__showErr(m)})}catch(x){}});
+</script>
+<style>
+/* VOICE: tender, private, calm — a personal health journal, not a hospital form.
+   IDEA: the pocket notebook a woman keeps for herself and shows her doctor.
+   PICTURE: a cycle ring on a berry band — today's place in the cycle, period arc, prediction.
+   COLOUR and TYPE: from the app icon — teal-to-green gradient band, white cards, heart red for period, leaf green for fertile days, sky/violet/orange bubbles; Mali (rounded) + Noto Sans Thai.
+   LAYOUT: phone-first single column, bottom tab bar, bottom-sheet forms; widens to two columns above 900px. */
+:root,:root[data-theme]{color-scheme:light;--bg:#f2f9f7;--soft:#e2f3ef;--card:#ffffff;--ink:#11353c;--mute:#5b787d;--line:#d4e9e4;--band:linear-gradient(135deg,#3fca9f 0%,#14a091 45%,#0b6b7b 100%);--onb:#ffffff;--berry:#14968c;--rose:#0d7f7a;--onpri:#ffffff;--per:#ef5b6e;--onper:#ffffff;--teal:#2f9fdc;--onmint:#ffffff;--tealbg:#dff0fb;--amber:#f3a326;--amberbg:#fff3dc;--red:#d9434f;--redbg:#ffe5e7;--shadow:0 1px 2px rgba(10,90,100,.06),0 8px 22px rgba(10,90,100,.08);--c-period:#ffe0e4;--c-ill:#dcefff;--c-med:#e9e2fd;--c-vital:#d9ebfe;--c-daily:#e6e1ff;--c-sym:#fff0d4;--c-breast:#ffe0ec;--c-screen:#d7f3ee;--c-file:#e9f0ef;--fert:#dcf5dc;--ovu:#93db8f;--onfert:#1c5a2a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Thai",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Mali,"Noto Sans Thai",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,6vw,34px);font-weight:700}
+h2{font-size:21px;font-weight:600;margin:0 0 10px}
+h3{font-size:17px;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,14px)}
+.small{font-size:13.5px;color:var(--mute)}
+.muted{color:var(--mute)}
+.nowrap{white-space:nowrap}
+/* top band */
+.band{background:var(--band);color:var(--onb);padding:18px 0 26px}
+.band .wrap{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:center}
+.band .hello{font-size:15px;opacity:.85}
+.band h1{margin:4px 0 10px}
+.band p{margin:0 0 14px;opacity:.92}
+.band .acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:9px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:500}
+.btn.pri{background:var(--berry);border-color:var(--berry);color:var(--onpri);font-weight:600}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:var(--onmint);font-weight:600}
+.btn.ghost{background:transparent}
+.band .btn{background:var(--card);color:var(--rose);border-color:var(--card);font-weight:600}
+.band .btn.ol{background:transparent;color:var(--onb);border-color:rgba(255,255,255,.7)}
+.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible,.nav button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.view-x .ring{display:none}.view-x .band{padding:14px 0 16px}.view-x .band h1{font-size:24px}
+.ring{width:100%;max-width:230px;aspect-ratio:1;justify-self:center}
+.ring svg{width:100%;height:100%;display:block}.ring .rtk{stroke:var(--card);opacity:.7}.ring .rpre{stroke:var(--c-breast)}.ring .rper{stroke:var(--per)}.ring .rin{fill:var(--card);opacity:.55}.ring .rmk{fill:var(--card);stroke:var(--berry);stroke-width:2}.ring .rtx{fill:var(--onb)}
+@media(max-width:600px){.band .wrap{grid-template-columns:1fr}.ring{max-width:200px;grid-row:2}.band .txt{grid-row:1}.band .acts{grid-row:3}}
+@media(min-width:601px){.band .acts{grid-column:1}}
+/* sections */
+main{padding:18px 0 10px}
+.grid{display:grid;gap:14px}
+@media(min-width:900px){.grid.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+.card.soft{background:var(--soft);border-color:transparent;box-shadow:none}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row.sb{justify-content:space-between}
+.alert{display:flex;gap:10px;padding:11px 12px;border-radius:12px;background:var(--amberbg);margin-top:8px}
+.alert .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--amber);margin-top:8px}
+.alert.red{background:var(--redbg)}
+.alert.red .dot{background:var(--red)}
+.alert b{display:block;font-weight:600}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:420px){.quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.quick button{min-height:64px;border-radius:18px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:10px 12px;text-align:left;line-height:1.3;font-size:14.5px}
+.quick button i{width:36px;height:36px;border-radius:50%;margin-bottom:6px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px;background:var(--k)}.quick button i::before{content:var(--e)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--soft);border-radius:14px;padding:12px}
+.stat .v{font:600 26px/1.1 Mali,sans-serif;color:var(--rose)}
+.stat .l{font-size:13.5px;color:var(--mute)}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:12px 2px;min-height:44px}
+.item .when{flex:none;width:62px;font-size:13.5px;color:var(--mute);line-height:1.35;padding-top:2px}
+.item .what{flex:1}
+.item .what b{font-weight:600}
+.item .what .small{display:block}
+.tag{display:inline-block;font-size:12.5px;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--ink);margin:3px 4px 0 0;white-space:nowrap}
+.k-period{--k:var(--c-period);--e:"🌸"}.k-ill{--k:var(--c-ill);--e:"🤒"}.k-med{--k:var(--c-med);--e:"💊"}.k-vital{--k:var(--c-vital);--e:"⚖️"}.k-daily{--k:var(--c-daily);--e:"😴"}.k-pms{--k:var(--c-breast);--e:"🌙"}.k-sym{--k:var(--c-sym);--e:"🌷"}.k-breast{--k:var(--c-breast);--e:"🎀"}.k-screen{--k:var(--c-screen);--e:"🩺"}.k-file{--k:var(--c-file);--e:"📄"}
+.ei{margin-right:5px;font-size:1.05em}
+.kbar{flex:none;width:36px;height:36px;border-radius:50%;background:var(--k);display:flex;align-items:center;justify-content:center;font-size:18px}.kbar::before{content:var(--e)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14.5px}
+.chip[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:var(--onpri);font-weight:500}
+.filter{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.filter .chip{flex:none}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .h{font-size:12.5px;color:var(--mute);padding:4px 0}
+.cal button{aspect-ratio:1;border:0;border-radius:12px;background:transparent;position:relative;font-size:15px;min-height:40px;padding:0}
+.cal button.o{color:var(--mute);opacity:.45}
+.cal button.p{background:var(--per);color:var(--onper);font-weight:600}
+.cal button.pr{box-shadow:inset 0 0 0 2px var(--per);color:var(--per);font-weight:600;border-style:dashed}
+.cal button.fe{background:var(--fert);color:var(--onfert)}.cal button.ov{background:var(--ovu);color:var(--onfert);font-weight:700}.cal button .egg{position:absolute;top:1px;right:2px;font-size:10px;line-height:1}
+.stats.s6{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:600px){.stats.s6{grid-template-columns:repeat(2,minmax(0,1fr))}}.stat.fs{background:var(--fert)}.stat.fs .v{color:var(--onfert)}
+.ring .rfer{stroke:var(--ovu)}
+.cal button.t{font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.cal button.sel{outline:3px solid var(--rose);outline-offset:-3px}
+.cal button .ds .do{background:#b8a6ea}
+.ring{display:none!important}.band .wrap{grid-template-columns:1fr!important}
+.tag.ph-p{background:var(--per);color:var(--onper)}.tag.ph-pr{background:#fff;color:var(--per);box-shadow:inset 0 0 0 1.5px var(--per)}.tag.ph-fe{background:var(--fert);color:var(--onfert)}.tag.ph-ov{background:var(--ovu);color:var(--onfert)}
+.cal button .ds{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);display:flex;gap:3px}
+.cal button .ds i{width:6px;height:6px;border-radius:50%;display:block}
+.cal button .ds .di{background:var(--teal)}.cal button .ds .dy{background:var(--amber)}.cal button.p .ds .di{background:var(--card)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+/* bars */
+.bars .br{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:6px 0}
+.bars .tr{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.bars .fl{height:100%;border-radius:7px;background:var(--teal)}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini{display:inline-block;height:8px;border-radius:4px;background:var(--teal);vertical-align:middle;margin-right:6px}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.doc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);text-align:left;padding:0}
+.doc .im{aspect-ratio:4/3;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px}
+.doc .im img{width:100%;height:100%;object-fit:cover;display:block}
+.doc .cap{padding:8px 10px;font-size:13.5px;line-height:1.35}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.status{display:block;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--amberbg);font-size:14px}
+.status[hidden]{display:none}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+pre.sum{white-space:pre-wrap;font:14.5px/1.6 "Noto Sans Thai",sans-serif;background:var(--soft);padding:14px;border-radius:12px;margin:0;max-height:60vh;overflow:auto}
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:20}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;padding:6px 0;min-height:52px;color:var(--mute);border-radius:12px}
+.nav button svg{width:24px;height:24px}
+.nav button[aria-current=page]{color:var(--rose);font-weight:600}
+.fab{position:fixed;right:max(4vw,16px);bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--berry);color:var(--onpri);box-shadow:0 6px 18px rgba(10,110,120,.35);z-index:19;display:flex;align-items:center;justify-content:center}
+.fab svg{width:28px;height:28px}
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(20,5,12,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:0 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.panel{border-radius:20px;max-height:88vh}}
+.panel .hd{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:16px 0 10px;z-index:1}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1}
+.fld{margin:0 0 14px}
+.fld>label,.fld>.lb{display:block;font-weight:500;margin-bottom:6px;font-size:15px}
+.fld input[type=date],.fld input[type=text],.fld input[type=number],.fld input[type=password],.fld textarea,.fld select{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.fld textarea{min-height:76px;resize:vertical}
+.unit{display:flex;align-items:center;gap:8px}.unit span{flex:none;font-size:14px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14.5px}
+.seg.s10{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}.seg.s10 button{padding:8px 0}@media(max-width:600px){.seg.s10{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.seg button[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:var(--onpri);font-weight:600}
+.rng{display:flex;align-items:center;gap:12px}.rng input{flex:1;accent-color:var(--berry);height:44px}.rng output{font:600 22px Mali,sans-serif;width:2.6em;text-align:right;color:var(--rose)}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--berry)}
+.grp{font-size:13px;color:var(--mute);margin:8px 0 4px}
+.ft{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:12px 0 0}
+.ft .btn{flex:1}
+.btn.del{color:var(--red);flex:0 0 auto}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-bottom:10px}.thumbs:empty{display:none}.th{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--soft)}.th button.v{border:0;padding:0;width:100%;height:100%;background:none}.th img{width:100%;height:100%;object-fit:cover;display:block}.th .rm{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(40,15,30,.6);color:#fff;font-size:16px;line-height:1}.th .ld{display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;color:var(--mute)}
+.addimg{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.viewer{position:fixed;inset:0;background:rgba(20,8,16,.92);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}.viewer[hidden]{display:none}.viewer img{max-width:100%;max-height:100%;border-radius:12px}.viewer .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px}
+.prev img{max-width:100%;border-radius:12px;margin-top:8px;display:block}
+.full img{width:100%;border-radius:12px;display:block}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-size:14.5px;max-width:90vw;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.lock{position:fixed;inset:0;background:var(--band);color:var(--onb);z-index:80;display:flex;align-items:center;justify-content:center;padding:24px}
+.lock[hidden]{display:none}
+.lock .box{width:min(340px,100%);text-align:center}
+.lock input{width:100%;min-height:54px;border-radius:14px;border:0;text-align:center;font-size:24px;letter-spacing:.4em;margin:18px 0 10px;color:#11353c;background:#fff;box-shadow:var(--shadow)}
+.lock .btn{width:100%;background:var(--berry);color:var(--onpri);border-color:var(--berry);font-weight:600}
+.lock .err{min-height:24px;font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.ring .arc{transition:stroke-dasharray .6s ease}.panel{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div class="lock" id="lock" hidden>
+  <div class="box">
+    <h1>สมุดสุขภาพ</h1>
+    <p>ใส่รหัส PIN เพื่อเปิดดูข้อมูล</p>
+    <form id="lockf"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="รหัส PIN"><div class="err" id="pinerr"></div><button class="btn" type="submit">เปิด</button></form>
+  </div>
+</div>
+
+<header class="band" id="band">
+  <div class="wrap">
+    <div class="txt">
+      <div class="hello" id="hello">สมุดสุขภาพของฉัน</div>
+      <h1 id="headline">กำลังเปิดสมุด…</h1>
+      <p id="subline">ข้อมูลทั้งหมดเก็บไว้เป็นส่วนตัว เห็นได้เฉพาะคุณ</p>
+    </div>
+    <div class="ring" id="ring" aria-hidden="true"></div>
+    <div class="acts" id="bandActs"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="status" id="status" hidden></div>
+  <section id="v-home" class="view"></section>
+  <section id="v-cycle" class="view" hidden></section>
+  <section id="v-log" class="view" hidden></section>
+  <section id="v-care" class="view" hidden></section>
+  <section id="v-sum" class="view" hidden></section>
+  <p class="note">สมุดนี้ช่วยจดและสังเกตแนวโน้ม ไม่ใช่การวินิจฉัยโรค หากมีอาการผิดปกติหรือรุนแรงควรพบแพทย์</p>
+</main>
+
+<button class="fab" id="fab" aria-label="เพิ่มบันทึก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<nav class="nav" id="nav">
+  <button data-v="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>หน้าหลัก</button>
+  <button data-v="cycle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c3 4.5 6 7.7 6 11a6 6 0 0 1-12 0c0-3.3 3-6.5 6-11z"/></svg>รอบเดือน</button>
+  <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>บันทึก</button>
+  <button data-v="care"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M8.5 14l2.5 2.5 4.5-5"/></svg>ตรวจ & เอกสาร</button>
+  <button data-v="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>สรุป</button>
+</nav>
+
+<div class="sheet" id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="hd"><h2 id="shT" style="margin:0"></h2><button class="x" id="shX" aria-label="ปิด">×</button></div><div id="shB"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="viewer" id="viewer" hidden><button class="x" id="vwX" aria-label="ปิดรูป">×</button><img id="vwI" alt="รูปยา"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>iso(new Date());
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const addM=(s,n)=>{const d=pd(s);d.setMonth(d.getMonth()+n);return iso(d)};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const r1=x=>Math.round(x*10)/10;
+const isD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+const th=(s,o={day:'numeric',month:'short',year:'2-digit'})=>isD(s)?pd(s).toLocaleDateString('th-TH',o):'';
+const thS=s=>th(s,{day:'numeric',month:'short'});
+const MONTHS=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+const PMS=['คัดเต้านม','ท้องอืด','สิวขึ้น','อารมณ์แปรปรวน','หงุดหงิดง่าย','ซึมเศร้า/อยากร้องไห้','วิตกกังวล','ปวดหลัง','ปวดหัว','อยากอาหาร','อ่อนเพลีย','นอนไม่หลับ','ตัวบวม/น้ำหนักขึ้น','ท้องเสีย/ท้องผูก'];
+const ILLG={'อาการทั่วไป':['ไข้','อ่อนเพลีย','เวียนหัว'],'ทางเดินหายใจ':['ไอ','มีเสมหะ','เจ็บคอ','น้ำมูก/คัดจมูก','ภูมิแพ้'],'ศีรษะ ตา หู':['ปวดหัว','ปวดตา','หูอื้อ','เสียงในหู'],'กล้ามเนื้อ':['ปวดตึง คอ บ่า ไหล่','ปวดเมื่อยตัว'],'ระบบย่อยอาหาร':['ปวดท้อง','ท้องอืด/ท้องเฟ้อ','เรอ','ตด','ท้องเสีย','คลื่นไส้/อาเจียน'],'ผิวหนังและช่องปาก':['ผื่น/คัน','ปวดฟัน']};
+const SYMG={'PMS (ก่อน/ระหว่างมีประจำเดือน)':PMS,'ตกขาว':['ตกขาวมากกว่าปกติ','ตกขาวสีผิดปกติ','ตกขาวมีกลิ่น','คันช่องคลอด'],'ทางเดินปัสสาวะ':['ปัสสาวะแสบขัด','ปัสสาวะบ่อย','ปวดท้องน้อย','ปัสสาวะมีเลือด'],'เลือดออก':['เลือดออกกะปริดกะปรอย'],'ฮอร์โมน / โลหิตจาง':['อ่อนเพลียง่าย','เวียนหัว/หน้ามืด','ใจสั่น','ผมร่วง','ผิวแห้ง','ขี้หนาว','ร้อนวูบวาบ','เหงื่อออกกลางคืน','น้ำหนักเปลี่ยนเร็ว']};
+const ICO={'ไข้':'🤒','อ่อนเพลีย':'🥱','เวียนหัว':'😵‍💫','ไอ':'😷','มีเสมหะ':'🫧','เจ็บคอ':'🧣','น้ำมูก/คัดจมูก':'🤧','ภูมิแพ้':'🌼','ปวดหัว':'🤕','ปวดตา':'👀','หูอื้อ':'👂','เสียงในหู':'🔔','ปวดตึง คอ บ่า ไหล่':'💆‍♀️','ปวดเมื่อยตัว':'🛌','ปวดท้อง':'😣','ท้องอืด/ท้องเฟ้อ':'🎈','เรอ':'💭','ตด':'💨','ท้องเสีย':'🚽','คลื่นไส้/อาเจียน':'🤢','ผื่น/คัน':'🩹','ปวดฟัน':'🦷',
+'คัดเต้านม':'🎀','หงุดหงิดง่าย':'😤','ซึมเศร้า/อยากร้องไห้':'😢','วิตกกังวล':'😟','ตัวบวม/น้ำหนักขึ้น':'🫠','ท้องอืด':'🎈','สิวขึ้น':'🍓','อารมณ์แปรปรวน':'🎭','ปวดหลัง':'🦴','อยากอาหาร':'🍫','นอนไม่หลับ':'🌙','ท้องเสีย/ท้องผูก':'🚽',
+'ตกขาวมากกว่าปกติ':'💧','ตกขาวสีผิดปกติ':'🎨','ตกขาวมีกลิ่น':'👃','คันช่องคลอด':'🪶','ปัสสาวะแสบขัด':'🔥','ปัสสาวะบ่อย':'🚻','ปวดท้องน้อย':'😖','ปัสสาวะมีเลือด':'🔴','เลือดออกกะปริดกะปรอย':'🩸','อ่อนเพลียง่าย':'🥱','เวียนหัว/หน้ามืด':'😵‍💫','ใจสั่น':'💓','ผมร่วง':'💇‍♀️','ผิวแห้ง':'🌵','ขี้หนาว':'🥶','ร้อนวูบวาบ':'🥵','เหงื่อออกกลางคืน':'💦','น้ำหนักเปลี่ยนเร็ว':'⚖️',
+'คลำเจอก้อน':'🔍','เจ็บเฉพาะจุด':'📍','ผิวบุ๋ม/เปลี่ยนสี':'🎨','หัวนมมีของเหลว':'💧','หัวนมบุ๋มผิดไปจากเดิม':'🔎','คลำเจอก้อนที่รักแร้':'🔍'};
+const GICO={'PMS (ก่อน/ระหว่างมีประจำเดือน)':'🌙','อาการทั่วไป':'🌡️','ทางเดินหายใจ':'🫁','ศีรษะ ตา หู':'🧠','กล้ามเนื้อ':'💪','ระบบย่อยอาหาร':'🍙','ผิวหนังและช่องปาก':'✨','ตกขาว':'🌷','ทางเดินปัสสาวะ':'🚻','เลือดออก':'🩸','ฮอร์โมน / โลหิตจาง':'🧪','ที่เคยบันทึกไว้':'📝'};
+const ic=x=>{const k=String(x).split(':')[0].trim();return ICO[k]?`<span class="ei" aria-hidden="true">${ICO[k]}</span>`:''};
+const T=()=>today();
+const F={
+ period:{t:'รอบเดือน',f:[{k:'start',t:'date',l:'วันแรกที่มีประจำเดือน',req:1,def:T},{k:'end',t:'date',l:'วันสุดท้าย (เว้นว่างได้ถ้ายังไม่หมด)'},{k:'flow',t:'seg',l:'ปริมาณ',o:['น้อย','ปกติ','มาก']},{k:'pain',t:'range',l:'ปวดท้องประจำเดือน (0 = ไม่ปวด, 10 = ปวดที่สุด)'},{k:'clots',t:'check',l:'มีลิ่มเลือด'},{k:'pms',t:'tags',l:'อาการร่วม',o:PMS},{k:'note',t:'area',l:'บันทึกเพิ่มเติม'}]},
+ ill:{t:'การเจ็บป่วย',f:[{k:'start',t:'date',l:'วันที่เริ่มป่วย',req:1,def:T},{k:'end',t:'date',l:'วันที่หาย (เว้นว่างถ้ายังไม่หาย)'},{k:'tags',t:'tagg',l:'อาการ (เลือกแล้วใส่รายละเอียดของแต่ละอาการได้)',g:ILLG,det:'sd'},{k:'detail',t:'area',l:'อาการอื่น ๆ'},{k:'sev',t:'n10',l:'ความรุนแรง (1 = เล็กน้อย, 10 = รุนแรงมาก)'},{k:'doctor',t:'check',l:'ไปพบแพทย์'},{k:'dvdate',t:'date',l:'วันที่ไปพบแพทย์',show:'doctor'},{k:'place',t:'text',l:'สถานพยาบาล'},{k:'dx',t:'text',l:'แพทย์วินิจฉัยว่า'},{k:'meds',t:'area',l:'ยาที่ได้รับ'},{k:'imgs',t:'images',l:'รูปยาที่ได้รับ (เพิ่มได้หลายรูป)'},{k:'note',t:'area',l:'บันทึกเพิ่มเติม'}]},
+ med:{t:'ยา / วิตามิน / ฮอร์โมน',f:[{k:'name',t:'text',l:'ชื่อยา',req:1},{k:'cat',t:'seg',l:'ประเภท',o:['ยา','วิตามิน/อาหารเสริม','ฮอร์โมน/คุมกำเนิด'],def:()=>'ยา'},{k:'dose',t:'text',l:'ขนาด เช่น 1 เม็ด 500 มก.'},{k:'when',t:'text',l:'เวลาที่ใช้ เช่น หลังอาหารเช้า-เย็น'},{k:'start',t:'date',l:'เริ่มใช้',def:T},{k:'end',t:'date',l:'หยุดใช้ (เว้นว่างถ้ายังใช้อยู่)'},{k:'why',t:'text',l:'ใช้เพื่อ'},{k:'sfx',t:'area',l:'ผลข้างเคียงที่สังเกตได้'},{k:'imgs',t:'images',l:'รูปยา / วิตามิน (เพิ่มได้หลายรูป)'}]},
+ vital:{t:'ค่าร่างกาย',f:[{k:'date',t:'date',l:'วันที่',req:1,def:T},{k:'weight',t:'num',l:'น้ำหนัก',u:'กก.',step:.1},{k:'sys',t:'num',l:'ความดันตัวบน',u:'มม.ปรอท'},{k:'dia',t:'num',l:'ความดันตัวล่าง',u:'มม.ปรอท'},{k:'pulse',t:'num',l:'ชีพจร',u:'ครั้ง/นาที'},{k:'temp',t:'num',l:'อุณหภูมิร่างกาย',u:'°C',step:.1},{k:'sugar',t:'num',l:'น้ำตาลในเลือด',u:'มก./ดล.'},{k:'note',t:'area',l:'หมายเหตุ'}]},
+ daily:{t:'ชีวิตประจำวัน',f:[{k:'date',t:'date',l:'วันที่',req:1,def:T},{k:'sleep',t:'num',l:'นอนหลับ',u:'ชั่วโมง',step:.5},{k:'ex',t:'num',l:'ออกกำลังกาย',u:'นาที'},{k:'stress',t:'scale',l:'ความเครียด',o:['น้อยมาก','น้อย','กลาง ๆ','มาก','มากที่สุด']},{k:'mood',t:'scale',l:'อารมณ์',o:['แย่','ไม่ค่อยดี','เฉย ๆ','ดี','ดีมาก']},{k:'energy',t:'scale',l:'พลังงาน',o:['หมดแรง','น้อย','กลาง ๆ','ดี','เต็มที่']},{k:'note',t:'area',l:'บันทึกวันนี้'}]},
+ sym:{t:'อาการผู้หญิง / PMS',f:[{k:'date',t:'date',l:'วันที่',req:1,def:T},{k:'tags',t:'tagg',l:'อาการที่พบ',g:SYMG},{k:'note',t:'area',l:'รายละเอียด เช่น สีตกขาว เป็นมากี่วัน'}]},
+ breast:{t:'ตรวจเต้านมด้วยตัวเอง',f:[{k:'date',t:'date',l:'วันที่ตรวจ',req:1,def:T},{k:'res',t:'seg',l:'ผลการตรวจ',o:['ปกติ','พบสิ่งผิดปกติ'],def:()=>'ปกติ'},{k:'what',t:'tags',l:'ถ้าพบสิ่งผิดปกติ',o:['คลำเจอก้อน','เจ็บเฉพาะจุด','ผิวบุ๋ม/เปลี่ยนสี','หัวนมมีของเหลว','หัวนมบุ๋มผิดไปจากเดิม','คลำเจอก้อนที่รักแร้']},{k:'side',t:'seg',l:'ข้าง',o:['ซ้าย','ขวา','ทั้งสองข้าง']},{k:'note',t:'area',l:'บันทึก'}]},
+ screen:{t:'นัดตรวจ / วัคซีน',f:[{k:'name',t:'text',l:'ชื่อรายการ',req:1},{k:'cat',t:'seg',l:'ประเภท',o:['ตรวจคัดกรอง','วัคซีน'],def:()=>'ตรวจคัดกรอง'},{k:'last',t:'date',l:'ทำครั้งล่าสุด'},{k:'every',t:'num',l:'ทำซ้ำทุก',u:'เดือน (0 = ครั้งเดียว)'},{k:'appt',t:'date',l:'วันนัดครั้งถัดไป (ถ้ามี)'},{k:'place',t:'text',l:'สถานที่'},{k:'note',t:'area',l:'ผล / หมายเหตุ'}]},
+ file:{t:'เอกสาร / ผลตรวจ',f:[{k:'title',t:'text',l:'ชื่อเอกสาร',req:1},{k:'date',t:'date',l:'วันที่ในเอกสาร',def:T},{k:'cat',t:'seg',l:'ประเภท',o:['ผลแล็บ','ใบนัด','ใบรับรองแพทย์','ใบสั่งยา','อื่น ๆ']},{k:'img',t:'image',l:'รูปเอกสาร (ถ่ายรูปหรือแคปหน้าจอ)'},{k:'note',t:'area',l:'หมายเหตุ / ค่าที่สำคัญ'}]},
+ emerg:{t:'ข้อมูลฉุกเฉิน',f:[{k:'name',t:'text',l:'ชื่อ-นามสกุล'},{k:'blood',t:'seg',l:'กรุ๊ปเลือด',o:['A','B','AB','O','ไม่ทราบ']},{k:'allergy',t:'area',l:'ยา/อาหารที่แพ้'},{k:'cond',t:'area',l:'โรคประจำตัว'},{k:'contact',t:'text',l:'ผู้ติดต่อฉุกเฉิน (ชื่อ ความสัมพันธ์)'},{k:'phone',t:'text',l:'เบอร์โทรผู้ติดต่อ'},{k:'hosp',t:'text',l:'โรงพยาบาลประจำ / สิทธิการรักษา'},{k:'note',t:'area',l:'อื่น ๆ'}]}
+};
+const KN={period:'รอบเดือน',ill:'เจ็บป่วย',med:'ยา',vital:'ค่าร่างกาย',daily:'ประจำวัน',sym:'อาการผู้หญิง',breast:'ตรวจเต้านม',screen:'นัดตรวจ',file:'เอกสาร'};
+const PRESETS=[['ตรวจภายใน / มะเร็งปากมดลูก (Pap smear)','ตรวจคัดกรอง',12],['ตรวจ HPV DNA','ตรวจคัดกรอง',60],['อัลตราซาวด์ / แมมโมแกรมเต้านม','ตรวจคัดกรอง',12],['อัลตราซาวด์อุ้งเชิงกราน','ตรวจคัดกรอง',12],['ตรวจเลือดประจำปี (ความเข้มข้นเลือด ไทรอยด์ ฯลฯ)','ตรวจคัดกรอง',12],['ตรวจสุขภาพประจำปี','ตรวจคัดกรอง',12],['วัคซีนไข้หวัดใหญ่','วัคซีน',12],['วัคซีน HPV','วัคซีน',0],['วัคซีนบาดทะยัก-คอตีบ','วัคซีน',120]];
+
+let COL=null,UID='sheet',dirty=false,recs=[],S={},files=null,ready=false,view='home',calM=null,logF='all',logQ='',sumN=6,pendImg,unlocked=false;
+
+/* ---------- Google Apps Script bridge ---------- */
+const api=(fn,...a)=>new Promise((res,rej)=>{const g=window.google&&google.script&&google.script.run;if(!g){rej({code:'offline'});return}g.withSuccessHandler(res).withFailureHandler(e=>rej({code:'server',message:String(e&&e.message||e)}))[fn](...a)});
+async function imgURL(id){if(IMC[id])return IMC[id];const u=await api('getImage',id);IMC[id]=u;return u}
+const imgSrc=v=>typeof v==='string'&&v?(v.startsWith('data:image/')?v:(IMC[v]||'')):'';
+function upsert(r){const arr=r.kind==='file'?(files=files||[]):recs;const i=arr.findIndex(x=>x.id===r.id);if(i>=0)arr[i]=r;else arr.push(r);refresh()}
+function removeLocal(kind,id){if(kind==='file')files=(files||[]).filter(x=>x.id!==id);else recs=recs.filter(x=>x.id!==id);refresh()}
+function refresh(){if($('#sheet').hidden)render();else{dirty=true;band()}}
+
+/* ---------- data helpers ---------- */
+const by=k=>recs.filter(r=>r.kind===k);
+const dsc=(a,f)=>a.slice().sort((x,y)=>String(y[f]||'').localeCompare(String(x[f]||'')));
+const asc=(a,f)=>a.slice().sort((x,y)=>String(x[f]||'').localeCompare(String(y[f]||'')));
+const recDate=r=>r.date||r.start||r.last||'';
+
+function cyc(){
+  const ps0=asc(by('period').filter(p=>isD(p.start)),'start');
+  const ps=[],dups=[];
+  for(const p of ps0){const k=ps[ps.length-1];if(k&&diff(k.start,p.start)<15){dups.push([k,p]);continue}ps.push(p)}
+  const list=ps.map((p,i)=>({...p,len:ps[i+1]?diff(p.start,ps[i+1].start):null,dur:isD(p.end)?diff(p.start,p.end)+1:null}));
+  const dupIds=new Set(dups.map(x=>x[1].id));
+  const all=ps0.map(p=>dupIds.has(p.id)?{...p,dup:1,dur:isD(p.end)?diff(p.start,p.end)+1:null}:list.find(x=>x.id===p.id));
+  const lens=list.map(c=>c.len).filter(x=>x&&x>=15&&x<=60).slice(-6);
+  const durs=list.map(c=>c.dur).filter(x=>x&&x>0&&x<=15).slice(-6);
+  const avg=lens.length?Math.round(mean(lens)):28, avgDur=durs.length?Math.round(mean(durs)):5;
+  const last=list[list.length-1]||null;
+  const t=today();
+  let day=null,inP=false,next=null;
+  if(last){
+    day=diff(last.start,t)+1;
+    inP=day>=1&&(isD(last.end)?t<=last.end:day<=Math.max(avgDur,5)+2);
+    next=addD(last.start,avg);
+  }
+  return {list,all,dups,avg,avgDur,last,day,inP,next,n:lens.length};
+}
+function pEnd(p,c){if(isD(p.end))return p.end;if(c.last&&p.id===c.last.id&&c.inP)return today();return addD(p.start,c.avgDur-1)}
+function ovu(c){
+  const out=[];
+  c.list.forEach((p,i)=>{const nx=c.list[i+1];if(nx&&p.len>=18&&p.len<=60){const ov=addD(nx.start,-14);out.push({ov,fs:addD(ov,-5),fe:addD(ov,1)})}});
+  if(c.last&&c.next){for(let k=0;k<3;k++){const ns=addD(c.next,k*c.avg);const ov=addD(ns,-14);if(ov<=c.last.start)continue;out.push({ov,fs:addD(ov,-5),fe:addD(ov,1),pred:1})}}
+  return out;
+}
+function ovDay(d,c){const O=c.O||(c.O=ovu(c));let r=0;for(const o of O){if(d===o.ov)return 2;if(d>=o.fs&&d<=o.fe)r=1}return r}
+function nextOv(c){const t=today();const O=c.O||(c.O=ovu(c));return O.filter(o=>o.fe>=t).sort((a,b)=>a.ov.localeCompare(b.ov))[0]||null}
+function inPeriod(d,c){return c.all.some(p=>d>=p.start&&d<=pEnd(p,c))}
+function predicted(d,c){
+  if(!c.next||!c.last)return false;
+  for(let k=0;k<3;k++){const s=addD(c.next,k*c.avg);if(d>=s&&d<=addD(s,c.avgDur-1)&&d>=today())return true}
+  return false;
+}
+function illOn(d){return by('ill').some(r=>isD(r.start)&&d>=r.start&&d<=(isD(r.end)?r.end:(r.start>today()?r.start:today())))}
+function phaseOf(d,c){
+  if(inPeriod(d,c))return 0;
+  if(c.list.some(p=>{const x=diff(d,p.start);return x>=1&&x<=7}))return 1;
+  if(c.list.some(p=>{const e=pEnd(p,c);const x=diff(e,d);return x>=1&&x<=7}))return 2;
+  if(c.list.some(p=>Math.abs(diff(d,p.start))<=45))return 3;
+  return 4;
+}
+const PH=['ระหว่างมีประจำเดือน','7 วันก่อนมีประจำเดือน','สัปดาห์หลังประจำเดือนหมด','ช่วงอื่นของรอบ','ไม่มีข้อมูลรอบเดือนช่วงนั้น'];
+const activeMeds=()=>by('med').filter(m=>!isD(m.end)||m.end>=today());
+function nextDue(s){if(isD(s.appt)&&s.appt>=today())return s.appt;if(isD(s.last)&&Number(s.every)>0)return addM(s.last,Number(s.every));if(!isD(s.last))return null;return null}
+function screens(){return by('screen').map(s=>{const n=nextDue(s);const dd=n?diff(today(),n):null;return {...s,due:n,dd,st:!n?(isD(s.last)?'done':'none'):dd<0?'over':dd<=30?'soon':'ok'}}).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'))}
+function breastThisMonth(){const m=today().slice(0,7);return by('breast').some(b=>(b.date||'').slice(0,7)===m)}
+
+function alerts(){
+  const c=cyc(),A=[],t=today();
+  const L=c.list;
+  c.dups.slice(-2).forEach(([a,b])=>A.push(['amber','ประจำเดือนบันทึกซ้ำหรือเปล่า?','มี 2 รายการเริ่มห่างกันแค่ '+diff(a.start,b.start)+' วัน ('+thS(a.start)+' และ '+thS(b.start)+') ถ้าเป็นรอบเดียวกัน ให้ไปที่แท็บรอบเดือนแล้วลบรายการหนึ่ง ระหว่างนี้ระบบนับเป็นรอบเดียวกันให้ก่อน']));
+  const lastFull=L.filter(x=>x.len).slice(-1)[0];
+  if(lastFull&&(lastFull.len<21||lastFull.len>35))A.push(['red','รอบเดือนล่าสุดยาว '+lastFull.len+' วัน','รอบปกติมักอยู่ระหว่าง 21–35 วัน ถ้าเป็นแบบนี้ซ้ำ ควรปรึกษาแพทย์'] );
+  const lastDur=L.filter(x=>x.dur).slice(-1)[0];
+  if(lastDur&&lastDur.dur>7)A.push(['red','ประจำเดือนครั้งล่าสุดมา '+lastDur.dur+' วัน','มีประจำเดือนนานเกิน 7 วัน ควรปรึกษาแพทย์']);
+  const lp=L.filter(x=>x.pain!=null&&x.pain!=='').slice(-2);
+  if(lp.length===2&&lp.every(x=>Number(x.pain)>=7))A.push(['red','ปวดประจำเดือนหนัก 2 รอบติดกัน','ระดับปวด '+lp.map(x=>x.pain).join(' และ ')+' จาก 10 ควรปรึกษาแพทย์เพื่อหาสาเหตุ']);
+  const heavy=L.slice(-2).some(x=>x.flow==='มาก');
+  const tired=by('sym').some(s=>diff(s.date,t)<=60&&(s.tags||[]).some(g=>g==='อ่อนเพลียง่าย'||g==='เวียนหัว/หน้ามืด'));
+  if(heavy&&tired)A.push(['amber','ประจำเดือนมามาก ร่วมกับอ่อนเพลียหรือเวียนหัว','อาจเกี่ยวกับภาวะโลหิตจาง ลองขอตรวจความเข้มข้นเลือดเมื่อไปพบแพทย์']);
+  const sp=by('sym').filter(s=>diff(s.date,t)<=90&&(s.tags||[]).includes('เลือดออกกะปริดกะปรอย')).length;
+  if(sp>=2)A.push(['red','มีเลือดออกกะปริดกะปรอย '+sp+' ครั้งใน 3 เดือน','เลือดออกระหว่างรอบซ้ำ ๆ ควรปรึกษาแพทย์']);
+  if(by('sym').some(s=>diff(s.date,t)<=30&&(s.tags||[]).includes('ปัสสาวะมีเลือด')))A.push(['red','บันทึกว่าปัสสาวะมีเลือด','ควรพบแพทย์']);
+  const bb=dsc(by('breast'),'date')[0];
+  if(bb&&bb.res==='พบสิ่งผิดปกติ'&&diff(bb.date,t)<=120)A.push(['red','ตรวจเต้านมพบสิ่งผิดปกติ ('+thS(bb.date)+')','ควรนัดพบแพทย์เพื่อตรวจเพิ่ม แม้ส่วนใหญ่จะไม่ใช่เรื่องร้ายแรง']);
+  const v=dsc(by('vital').filter(x=>x.sys||x.dia),'date')[0];
+  if(v&&(Number(v.sys)>=140||Number(v.dia)>=90))A.push(['amber','ความดันครั้งล่าสุด '+(v.sys||'-')+'/'+(v.dia||'-'),'สูงกว่าเกณฑ์ ลองวัดซ้ำตอนพัก ถ้ายังสูงควรปรึกษาแพทย์']);
+  if(c.last&&c.n>=2&&!c.inP){const late=diff(c.next,t);if(late>7)A.push(['amber','ประจำเดือนมาช้ากว่าที่คาด '+late+' วัน','ถ้ามาแล้วอย่าลืมบันทึก ถ้ายังไม่มาและผิดปกติจากเดิมมาก ควรปรึกษาแพทย์'])}
+  const ov=screens().filter(s=>s.st==='over');
+  if(ov.length)A.push(['amber','เลยกำหนดตรวจ '+ov.length+' รายการ',ov.map(s=>s.name).join(', ')]);
+  return A;
+}
+
+/* ---------- rendering ---------- */
+function ringSVG(c){
+  const R=88,C=2*Math.PI*R;
+  if(!c.last)return `<svg viewBox="0 0 220 220"><circle class="rtk" cx="110" cy="110" r="${R}" fill="none" stroke-width="16"/><text class="rtx" x="110" y="96" text-anchor="middle" font-size="30">🌸</text><text class="rtx" x="110" y="128" text-anchor="middle" font-family="Mali" font-size="18" font-weight="600">ยังไม่มีข้อมูล</text><text class="rtx" x="110" y="150" text-anchor="middle" opacity=".75" font-size="13">บันทึกรอบเดือนครั้งแรก</text></svg>`;
+  const L=Math.max(c.avg,c.day||1);
+  const pa=C*Math.min(c.avgDur,L)/L;
+  const ang=((Math.max(1,c.day)-.5)/L)*2*Math.PI-Math.PI/2;
+  const mx=110+R*Math.cos(ang),my=110+R*Math.sin(ang);
+  const preS=C*7/L;
+  const ovD=c.avg-13>6?c.avg-13:0;
+  const big=c.inP?'มีประจำเดือน':'วันที่ '+c.day;
+  const sm=c.inP?'วันที่ '+c.day:'ของรอบ '+c.avg+' วัน';
+  return `<svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="74" class="rin"/><g transform="rotate(-90 110 110)"><circle class="rtk" cx="110" cy="110" r="${R}" fill="none" stroke-width="16"/><circle class="arc rpre" cx="110" cy="110" r="${R}" fill="none" stroke-width="16" stroke-dasharray="${preS} ${C}" stroke-dashoffset="${preS-C}"/><circle class="arc rper" cx="110" cy="110" r="${R}" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="${pa} ${C}"/>${ovD>0?`<circle class="arc rfer" cx="110" cy="110" r="${R}" fill="none" stroke-width="16" stroke-dasharray="${C*7/L} ${C}" stroke-dashoffset="${-C*(ovD-6)/L}"/>`:''}</g>${ovD>0?`<text x="${110+R*Math.cos((ovD-.5)/L*2*Math.PI-Math.PI/2)}" y="${110+R*Math.sin((ovD-.5)/L*2*Math.PI-Math.PI/2)+5}" text-anchor="middle" font-size="14">🥚</text>`:''}<circle class="rmk" cx="${mx}" cy="${my}" r="13"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="14">${c.inP?'🩸':'💗'}</text><text class="rtx" x="110" y="${c.inP?104:110}" text-anchor="middle" font-family="Mali" font-size="${c.inP?20:30}" font-weight="700">${esc(big)}</text><text class="rtx" x="110" y="${c.inP?130:134}" text-anchor="middle" opacity=".8" font-size="14">${esc(sm)}</text></svg>`;
+}
+function band(){
+  const c=cyc(),t=today();
+  $('#hello').textContent=pd(t).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  let h,s,acts='';
+  if(!c.last){h='เริ่มจดสุขภาพของคุณ';s='เริ่มจากวันแรกของประจำเดือนครั้งล่าสุด แล้วระบบจะคำนวณรอบให้เอง';acts=`<button class="btn" data-q="period">บันทึกประจำเดือนครั้งล่าสุด</button><button class="btn ol" data-q="ill">บันทึกการเจ็บป่วย</button>`}
+  else if(c.inP){h='มีประจำเดือนวันที่ '+c.day;s='เริ่ม '+th(c.last.start)+(c.last.pain!=null&&c.last.pain!==''?' · ปวดระดับ '+c.last.pain:'');acts=(isD(c.last.end)?'':`<button class="btn" id="endToday">ประจำเดือนหมดวันนี้</button>`)+`<button class="btn ol" data-e="${esc(c.last.id)}">แก้ไขรอบนี้</button>`}
+  else{const left=diff(t,c.next);h=left>0?'อีก '+left+' วัน จะมีประจำเดือน':left===0?'ประจำเดือนน่าจะมาวันนี้':'ประจำเดือนช้ากว่าที่คาด '+(-left)+' วัน';s='คาดว่าวันที่ '+th(c.next)+(c.n?' · คำนวณจากค่าเฉลี่ย '+c.n+' รอบ':' · ใช้รอบ 28 วันไปก่อนจนกว่าจะมีข้อมูล 2 รอบ');{const o=nextOv(c);if(o){const od=ovDay(t,c);s=(od===2?'🥚 วันนี้น่าจะเป็นวันไข่ตก':od===1?'🌱 อยู่ในช่วงไข่สุก · ไข่ตกราว '+thS(o.ov):'🥚 ไข่ตกราว '+thS(o.ov)+' (อีก '+diff(t,o.ov)+' วัน)')+' · '+s}}acts=`<button class="btn" id="startToday">ประจำเดือนมาวันนี้</button><button class="btn ol" data-q="daily">จดวันนี้</button>`}
+  $('#headline').textContent=h;$('#subline').textContent=s;$('#bandActs').innerHTML=acts;$('#ring').innerHTML=ringSVG(c);
+}
+function itemHTML(r){
+  const k=r.kind;let w='',d='',tags=[];
+  if(k==='period'){w='ประจำเดือน';d=[r.flow&&'ปริมาณ'+r.flow,r.pain!=null&&r.pain!==''&&'ปวด '+r.pain+'/10',r.clots&&'มีลิ่มเลือด',isD(r.end)&&'ถึง '+thS(r.end)].filter(Boolean).join(' · ');tags=r.pms||[]}
+  else if(k==='ill'){w=r.dx||(r.tags||[]).slice(0,2).join(', ')||'เจ็บป่วย';d=[isD(r.end)?(diff(r.start,r.end)+1)+' วัน':'ยังไม่หาย',sevTxt(r.sev),r.doctor&&('พบแพทย์'+(isD(r.dvdate)?' '+thS(r.dvdate):'')+(r.place?' '+r.place:''))].filter(Boolean).join(' · ');tags=(r.dx?(r.tags||[]):(r.tags||[]).slice(2)).map(g=>r.sd&&r.sd[g]?g+': '+r.sd[g]:g);if(Array.isArray(r.imgs)&&r.imgs.length)tags=tags.concat(['📷 รูปยา '+r.imgs.length+' รูป']);if(!r.dx&&r.sd){const top=(r.tags||[]).slice(0,2).filter(g=>r.sd[g]);if(top.length)d+=(d?' · ':'')+top.map(g=>g+': '+r.sd[g]).join(' · ')}}
+  else if(k==='med'){w=r.name;d=[r.cat,r.dose,r.when,(!isD(r.end)||r.end>=today())?'ใช้อยู่':'หยุดแล้ว'].filter(Boolean).join(' · ');if(Array.isArray(r.imgs)&&r.imgs.length)tags=['📷 '+r.imgs.length+' รูป']}
+  else if(k==='vital'){w='ค่าร่างกาย';d=[r.weight&&r.weight+' กก.',(r.sys||r.dia)&&'ความดัน '+(r.sys||'-')+'/'+(r.dia||'-'),r.pulse&&'ชีพจร '+r.pulse,r.temp&&r.temp+'°C',r.sugar&&'น้ำตาล '+r.sugar].filter(Boolean).join(' · ')}
+  else if(k==='daily'){w='ประจำวัน';d=[r.sleep!=null&&r.sleep!==''&&'นอน '+r.sleep+' ชม.',r.ex&&'ออกกำลัง '+r.ex+' นาที',r.stress&&'เครียด '+r.stress+'/5',r.mood&&'อารมณ์ '+r.mood+'/5',r.energy&&'พลังงาน '+r.energy+'/5'].filter(Boolean).join(' · ')}
+  else if(k==='sym'){w='อาการผู้หญิง';tags=r.tags||[]}
+  else if(k==='breast'){w='ตรวจเต้านม: '+(r.res||'');d=[r.side,(r.what||[]).join(', ')].filter(Boolean).join(' · ')}
+  else if(k==='screen'){w=r.name;d=[r.cat,isD(r.last)&&'ล่าสุด '+th(r.last)].filter(Boolean).join(' · ')}
+  return `<li><button class="item k-${k}" data-e="${esc(r.id)}"><span class="kbar"></span><span class="when">${esc(thS(recDate(r)))}<br><span class="small">${esc(KN[k]||'')}</span></span><span class="what"><b>${esc(w)}</b>${d?`<span class="small">${esc(d)}</span>`:''}${tags.length?'<span>'+tags.map(g=>`<span class="tag">${ic(g)}${esc(g)}</span>`).join('')+'</span>':''}${r.note?`<span class="small">${esc(r.note)}</span>`:''}</span></button></li>`;
+}
+function sevTxt(v){return typeof v==='number'?'รุนแรง '+v+'/10':v?'รุนแรง'+v:''}
+function alertHTML(A){return A.map(a=>`<div class="alert ${a[0]==='red'?'red':''}"><span class="dot"></span><div><b>${esc(a[1])}</b><span class="small">${esc(a[2])}</span></div></div>`).join('')}
+
+function recsOn(d){
+  const t=today();
+  return recs.filter(r=>{switch(r.kind){
+    case 'period':return isD(r.start)&&d>=r.start&&d<=(isD(r.end)?r.end:(diff(r.start,t)<10?t:r.start));
+    case 'ill':return isD(r.start)&&d>=r.start&&d<=(isD(r.end)?r.end:(r.start>t?r.start:t));
+    case 'med':return r.start===d;
+    case 'screen':return r.last===d||r.appt===d;
+    default:return r.date===d}}).concat((files||[]).filter(f=>f.date===d));
+}
+function calCells(mk,c,attr,sel){
+  const [y,m]=mk.split('-').map(Number);
+  const first=new Date(y,m-1,1),start=new Date(first);start.setDate(1-first.getDay());
+  const symDays=new Set(by('sym').map(s=>s.date));
+  const other=new Set();recs.forEach(r=>{if(['daily','vital','breast'].includes(r.kind))other.add(r.date);if(r.kind==='med')other.add(r.start);if(r.kind==='screen'){other.add(r.last);other.add(r.appt)}});(files||[]).forEach(f=>other.add(f.date));
+  let cells='';
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=iso(d);const ip=inPeriod(s,c),pr=!ip&&predicted(s,c),od=!ip&&!pr?ovDay(s,c):0;
+    const cls=[d.getMonth()!==m-1&&'o',ip&&'p',pr&&'pr',['','fe','ov'][od],s===today()&&'t',s===sel&&'sel'].filter(Boolean).join(' ');
+    const dots=(illOn(s)?'<i class="di"></i>':'')+(symDays.has(s)?'<i class="dy"></i>':'')+(other.has(s)?'<i class="do"></i>':'');
+    cells+=`<button class="${cls}" data-${attr}="${s}" aria-label="${esc(th(s,{day:'numeric',month:'long'}))}${ip?' มีประจำเดือน':pr?' คาดว่าจะมีประจำเดือน':od===2?' วันไข่ตกโดยประมาณ':od===1?' ช่วงไข่สุก':''}"${s===sel?' aria-pressed="true"':''}>${od===2?'<span class="egg" aria-hidden="true">🥚</span>':''}${d.getDate()}${dots?`<span class="ds">${dots}</span>`:''}</button>`;
+    if(d.getDay()===6&&i>=27&&pd(addD(s,1)).getMonth()!==m-1)break}
+  return `<div class="cal">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div>`;
+}
+const LEGEND=`<div class="legend"><span><i style="background:var(--per)"></i>มีประจำเดือน</span><span><i style="box-shadow:inset 0 0 0 2px var(--per)"></i>คาดว่าจะมา</span><span><i style="background:var(--fert)"></i>ช่วงไข่สุก</span><span><i style="background:var(--ovu)"></i>🥚 วันไข่ตก</span><span><i style="background:var(--teal);border-radius:50%"></i>ป่วย</span><span><i style="background:var(--amber);border-radius:50%"></i>อาการผู้หญิง</span><span><i style="background:#b8a6ea;border-radius:50%"></i>บันทึกอื่น</span></div>`;
+function dayInfo(d,c){
+  if(!c.last)return null;
+  let base=null;for(const p of c.list)if(p.start<=d)base=p.start;
+  if(c.next&&d>=c.next)for(let k=0;k<24;k++){const st=addD(c.next,k*c.avg);if(st<=d)base=st;else break}
+  if(!base)return null;
+  const ip=inPeriod(d,c),pr=!ip&&predicted(d,c),od=!ip&&!pr?ovDay(d,c):0;
+  return {day:diff(base,d)+1,ph:ip?'มีประจำเดือน':pr?'คาดว่าจะมีประจำเดือน':od===2?'วันไข่ตก (ประมาณ)':od===1?'ช่วงไข่สุก (ประมาณ)':'',cls:ip?'p':pr?'pr':od===2?'ov':od===1?'fe':''};
+}
+let homeM=null,selD=null;
+function rHome(){
+  const A=alerts(),am=activeMeds(),sc=screens().filter(s=>s.st==='over'||s.st==='soon');
+  const c=cyc(),t=today();
+  if(!selD)selD=t;if(!homeM)homeM=selD.slice(0,7);
+  const [y,m]=homeM.split('-').map(Number);
+  const bt=breastThisMonth();
+  const bSug=c.last?addD(c.last.start,7):null;
+  const di=dayInfo(selD,c),on=recsOn(selD),o=nextOv(c);
+  const ongo=on.filter(r=>r.kind==='ill'&&r.start<selD),main=on.filter(r=>!ongo.includes(r));
+  const per=c.all.find(p=>selD>=p.start&&selD<=pEnd(p,c));
+  const dailyEx=by('daily').find(x=>x.date===selD);
+  const btn=(k,label,extra='')=>`<button class="k-${k}" ${extra||`data-qd="${k}" data-d="${selD}"`}><i></i>${label}</button>`;
+  const qb=[per?btn('period','แก้ไขประจำเดือน',`data-e="${esc(per.id)}"`):btn('period','ประจำเดือนมาวันนี้'),
+    per&&!isD(per.end)&&selD>=per.start?btn('period','ประจำเดือนหมดวันนี้',`data-pend="${esc(per.id)}" data-d="${selD}"`):'',
+    btn('ill','เริ่มป่วย / อาการป่วย'),`<button class="k-pms" data-qd="sym" data-d="${selD}"><i></i>อาการ PMS</button>`,btn('sym','ตกขาว / ปัสสาวะ / อาการอื่น'),dailyEx?btn('daily','แก้ไขนอน / เครียด',`data-e="${esc(dailyEx.id)}"`):btn('daily','นอน / เครียด / อารมณ์'),btn('vital','น้ำหนัก / ความดัน'),btn('med','เริ่มยา / วิตามิน'),btn('breast','ตรวจเต้านม'),btn('file','รูปผลตรวจ')].filter(Boolean).join('');
+  const isToday=selD===t;
+  $('#v-home').innerHTML=`<div class="grid two">
+  <div class="grid">
+   <div class="card"><div class="row sb"><button class="x" id="hP" aria-label="เดือนก่อน">‹</button><h2 style="margin:0">${MONTHS[m-1]} ${y+543}</h2><button class="x" id="hN" aria-label="เดือนถัดไป">›</button></div>
+    ${homeM!==t.slice(0,7)||!isToday?'<div style="text-align:center;margin-top:6px"><button class="btn ghost" id="hToday">กลับไปวันนี้</button></div>':''}
+    <div style="margin-top:8px">${calCells(homeM,c,'hday',selD)}</div>${LEGEND}</div>
+   <div class="card" id="dayPanel"><div class="row sb"><h2 style="margin:0">${esc(isToday?'วันนี้ · ':'')}${esc(th(selD,{weekday:'short',day:'numeric',month:'long'}))}</h2>${di&&di.ph?`<span class="tag ph-${di.cls}">${di.cls==='ov'?'🥚 ':''}${esc(di.ph)}</span>`:''}</div>
+    ${di?`<p class="small" style="margin:6px 0 0">วันที่ ${di.day} ของรอบ${di.ph?' · '+esc(di.ph):''}${selD>t?' · เป็นการคาดการณ์':''}</p>`:'<p class="small" style="margin:6px 0 0">บันทึกประจำเดือนครั้งล่าสุด แล้วระบบจะคำนวณรอบ วันไข่สุก และไข่ตกให้</p>'}
+    <div class="grp" style="margin-top:12px">บันทึกของวันนี้</div><div class="quick">${qb}</div>
+    ${main.length?`<ul class="list" style="margin-top:10px">${main.map(itemHTML).join('')}</ul>`:`<p class="small" style="margin:10px 0 0">${ongo.length?'ไม่มีบันทึกใหม่ของวันนี้':'ยังไม่มีบันทึกของวันนี้'}</p>`}
+    ${ongo.length?`<div class="grp" style="margin-top:10px">🤒 ยังป่วยอยู่ (ยังไม่ได้ใส่วันที่หาย) แตะเพื่อแก้ไข</div><div class="chips">${ongo.map(r=>`<button class="chip" data-e="${esc(r.id)}">${esc(r.dx||(r.tags||[]).slice(0,2).join(', ')||'เจ็บป่วย')} · ${esc(thS(r.start))}</button>`).join('')}</div>`:''}</div>
+  </div>
+  <div class="grid">
+   <div class="stats s6"><div class="stat"><div class="v" style="font-size:20px">${c.next?'🌸 '+esc(thS(c.next)):'–'}</div><div class="l">ประจำเดือนครั้งถัดไป${c.next&&diff(t,c.next)>0?' (อีก '+diff(t,c.next)+' วัน)':''}</div></div><div class="stat fs"><div class="v" style="font-size:20px">${o?'🥚 '+esc(thS(o.ov)):'–'}</div><div class="l">ไข่ตกครั้งถัดไป${o&&diff(t,o.ov)>0?' (อีก '+diff(t,o.ov)+' วัน)':''}</div></div><div class="stat fs"><div class="v" style="font-size:17px">${o?esc(thS(o.fs))+' – '+esc(thS(o.fe)):'–'}</div><div class="l">ช่วงไข่สุก</div></div><div class="stat"><div class="v">${c.last&&c.day>0?c.day:'–'}</div><div class="l">วันนี้เป็นวันที่ของรอบ</div></div><div class="stat"><div class="v">${c.n?c.avg:'–'}</div><div class="l">รอบเฉลี่ย (วัน)</div></div><div class="stat"><div class="v">${c.list.some(x=>x.dur)?c.avgDur:'–'}</div><div class="l">มีประจำเดือนเฉลี่ย (วัน)</div></div></div>
+   <p class="small" style="margin:0">วันไข่ตกและช่วงไข่สุกเป็นค่าประมาณจากรอบเฉลี่ย อาจคลาดได้หลายวัน ห้ามใช้แทนการคุมกำเนิด</p>
+   ${A.length?`<div class="card"><h2>ควรสังเกต</h2>${alertHTML(A)}</div>`:''}
+   <div class="card"><div class="row sb"><h2 style="margin:0">ตรวจเต้านมเดือนนี้</h2>${bt?'<span class="tag" style="background:var(--tealbg)">ตรวจแล้ว</span>':`<button class="btn" data-q="breast">บันทึกผล</button>`}</div><p class="small" style="margin:8px 0 0">${bt?'เดือนนี้ตรวจแล้ว ครั้งต่อไปเดือนหน้า':'ช่วงที่เหมาะคือประมาณ 7–10 วันหลังวันแรกของประจำเดือน'+(bSug&&bSug>=today()?' (ราว '+esc(thS(bSug))+')':'')+' เพราะเต้านมคัดน้อยที่สุด'}</p></div>
+   <div class="card"><h2>ยาที่ใช้อยู่</h2>${am.length?`<ul class="list">${am.map(itemHTML).join('')}</ul>`:'<p class="small" style="margin:0">ยังไม่มี กด + แล้วเลือก "ยา" เพื่อเพิ่ม รวมถึงยาคุมหรือฮอร์โมน</p>'}</div>
+   ${sc.length?`<div class="card"><div class="row sb"><h2 style="margin:0">นัดตรวจที่ใกล้ถึง</h2><button class="btn ghost" data-go="care">ดูทั้งหมด</button></div><ul class="list">${sc.map(scrHTML).join('')}</ul></div>`:''}
+  </div></div>`;
+}
+function scrHTML(s){
+  const st={over:['เลยกำหนด '+(-s.dd)+' วัน','var(--amberbg)'],soon:[s.dd===0?'วันนี้':'อีก '+s.dd+' วัน','var(--tealbg)'],ok:['ครั้งถัดไป '+th(s.due),'var(--soft)'],done:['ทำแล้ว','var(--soft)'],none:['ยังไม่ได้บันทึกวันที่','var(--soft)']}[s.st];
+  return `<li><div class="item k-screen" style="align-items:center"><span class="kbar"></span><button class="what" data-e="${esc(s.id)}" style="background:none;border:0;text-align:left;padding:0;min-height:44px"><b>${esc(s.name)}</b><span class="small">${esc(s.cat||'')}${isD(s.last)?' · ล่าสุด '+esc(th(s.last)):''}${s.due&&s.st!=='ok'?' · กำหนด '+esc(th(s.due)):''}</span><span class="tag" style="background:${st[1]}">${esc(st[0])}</span></button>${Number(s.every)>0?`<button class="btn" data-did="${esc(s.id)}" style="flex:none">ทำแล้ววันนี้</button>`:''}</div></li>`;
+}
+
+function rCycle(){
+  const c=cyc();
+  if(!calM)calM=today().slice(0,7);
+  const [y,m]=calM.split('-').map(Number);
+  const cells=calCells(calM,c,'day');
+  const L=dsc(c.all,'start');
+  const pains=c.list.map(p=>p.pain).filter(x=>x!=null&&x!=='').map(Number).slice(-6);
+  $('#v-cycle').innerHTML=`<div class="grid two"><div class="card"><div class="row sb"><button class="x" id="calP" aria-label="เดือนก่อน">‹</button><h2 style="margin:0">${MONTHS[m-1]} ${y+543}</h2><button class="x" id="calN" aria-label="เดือนถัดไป">›</button></div>
+   <div style="margin-top:10px">${cells}</div>
+   ${LEGEND}
+   <p class="small" style="margin:8px 0 0">แตะวันที่เพื่อบันทึกของวันนั้น</p><p class="small" style="margin:6px 0 0">วันไข่ตกคำนวณจากรอบเฉลี่ย โดยนับย้อน 14 วันจากวันที่คาดว่าประจำเดือนรอบถัดไปจะมา ส่วนช่วงไข่สุกคือ 5 วันก่อนไข่ตกถึง 1 วันหลังไข่ตก เป็นค่าประมาณที่คลาดเคลื่อนได้หลายวัน โดยเฉพาะเมื่อรอบไม่สม่ำเสมอ ห้ามใช้แทนการคุมกำเนิด</p></div>
+  <div class="grid"><div class="stats s6"><div class="stat"><div class="v">${c.n?c.avg:'–'}</div><div class="l">รอบเฉลี่ย (วัน)</div></div><div class="stat"><div class="v">${c.list.some(x=>x.dur)?c.avgDur:'–'}</div><div class="l">มีประจำเดือนเฉลี่ย (วัน)</div></div><div class="stat"><div class="v">${pains.length?r1(mean(pains)):'–'}</div><div class="l">ปวดเฉลี่ย (จาก 10)</div></div><div class="stat"><div class="v" style="font-size:20px">${c.next?esc(thS(c.next)):'–'}</div><div class="l">รอบถัดไปคาดว่า</div></div>${(()=>{const o=nextOv(c);return `<div class="stat fs"><div class="v" style="font-size:20px">${o?'🥚 '+esc(thS(o.ov)):'–'}</div><div class="l">ไข่ตกครั้งถัดไป (ประมาณ)</div></div><div class="stat fs"><div class="v" style="font-size:18px">${o?esc(thS(o.fs))+' – '+esc(thS(o.fe)):'–'}</div><div class="l">ช่วงไข่สุก</div></div>`})()}</div>
+  <div class="card"><div class="row sb"><h2 style="margin:0">ประวัติรอบเดือน</h2><button class="btn pri" data-q="period">เพิ่ม</button></div>
+  ${L.length?`<table style="margin-top:8px"><thead><tr><th>เริ่ม</th><th class="num">มา (วัน)</th><th class="num">รอบ (วัน)</th><th class="num">ปวด</th></tr></thead><tbody>${L.map(p=>`<tr data-e="${esc(p.id)}" style="cursor:pointer"><td>${esc(th(p.start))}${p.dup?'<br><span class="tag" style="background:var(--amberbg)">อาจบันทึกซ้ำ</span>':''}${p.flow?`<br><span class="small">${esc(p.flow)}${p.clots?' · ลิ่มเลือด':''}</span>`:''}</td><td class="num" ${p.dur>7?'style="color:var(--red);font-weight:600"':''}>${p.dur??'–'}</td><td class="num" ${p.len&&(p.len<21||p.len>35)?'style="color:var(--red);font-weight:600"':''}>${p.len??'–'}</td><td class="num" ${Number(p.pain)>=7?'style="color:var(--red);font-weight:600"':''}>${p.pain!=null&&p.pain!==''?esc(p.pain):'–'}</td></tr>`).join('')}</tbody></table><p class="small">ตัวเลขสีแดง = นอกช่วงปกติ (รอบ 21–35 วัน, มาไม่เกิน 7 วัน, ปวดตั้งแต่ 7)</p>`:'<p class="small">ยังไม่มีข้อมูล ใส่ย้อนหลังได้หลายรอบ ยิ่งมากยิ่งทำนายแม่น</p>'}</div></div></div>`;
+}
+
+function rLog(){
+  const kinds=['all','ill','period','med','vital','daily','sym','breast'];
+  let L=recs.filter(r=>KN[r.kind]&&r.kind!=='screen'&&(logF==='all'||r.kind===logF));
+  if(logQ){const q=logQ.toLowerCase();L=L.filter(r=>JSON.stringify(r).toLowerCase().includes(q))}
+  L=L.sort((a,b)=>recDate(b).localeCompare(recDate(a)));
+  let html='',cur='';
+  for(const r of L){const mk=recDate(r).slice(0,7);if(mk!==cur){if(cur)html+='</ul>';cur=mk;const [yy,mm]=mk.split('-').map(Number);html+=`<h3 style="margin:16px 0 4px">${mm?MONTHS[mm-1]+' '+(yy+543):'ไม่ระบุวันที่'}</h3><ul class="list">`}html+=itemHTML(r)}
+  if(cur)html+='</ul>';
+  $('#v-log').innerHTML=`<div class="card"><h2>บันทึกทั้งหมด</h2><div class="filter" role="group" aria-label="ประเภท">${kinds.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${logF===k}">${k==='all'?'ทั้งหมด':KN[k]}</button>`).join('')}</div>
+  <div class="fld" style="margin:10px 0 0"><input type="text" id="logQ" placeholder="ค้นหา เช่น ไข้, ภูมิแพ้, ชื่อยา" value="${esc(logQ)}" aria-label="ค้นหา"></div>
+  ${html||'<p class="small">ไม่มีบันทึกในหมวดนี้</p>'}</div>`;
+}
+
+function rCare(){
+  const sc=screens(),br=dsc(by('breast'),'date').slice(0,6);
+  $('#v-care').innerHTML=`<div class="grid two"><div class="grid"><div class="card"><div class="row sb"><h2 style="margin:0">ตรวจคัดกรอง & วัคซีน</h2><button class="btn pri" data-q="screen">เพิ่ม</button></div>
+   ${sc.length?`<ul class="list" style="margin-top:6px">${sc.map(scrHTML).join('')}</ul>`:'<p class="small">ยังไม่มีรายการ เลือกจากรายการแนะนำด้านล่างได้เลย</p>'}
+   <div class="grp" style="margin-top:14px">เพิ่มด่วน</div><div class="chips">${PRESETS.filter(p=>!by('screen').some(s=>s.name===p[0])).map((p,i)=>`<button class="chip" data-pre="${PRESETS.indexOf(p)}">${esc(p[0])}</button>`).join('')}</div>
+   <p class="small">รอบการตรวจที่ตั้งไว้เป็นค่าเริ่มต้น ปรับให้ตรงกับที่แพทย์แนะนำได้</p></div>
+   <div class="card"><div class="row sb"><h2 style="margin:0">ตรวจเต้านมด้วยตัวเอง</h2><button class="btn" data-q="breast">บันทึก</button></div>${br.length?`<ul class="list" style="margin-top:6px">${br.map(itemHTML).join('')}</ul>`:'<p class="small">ตรวจเดือนละครั้ง แล้วจดผลไว้ที่นี่</p>'}</div></div>
+   <div class="card"><div class="row sb"><h2 style="margin:0">เอกสาร / ผลตรวจ</h2><button class="btn pri" data-q="file">เพิ่มรูป</button></div><div id="docs" style="margin-top:10px"><p class="small">กำลังโหลด…</p></div></div></div>`;
+  loadFiles();
+}
+async function loadFiles(){
+  const el=$('#docs');if(!el)return;
+  if(!COL){el.innerHTML='<p class="small">ยังเชื่อมต่อ Google Sheets ไม่ได้</p>';return}
+  const L=dsc(files||[],'date');
+  el.innerHTML=L.length?`<div class="docs">${L.map(f=>`<button class="doc" data-file="${esc(f.id)}"><div class="im" data-fimg="${esc(f.img||'')}">${f.img?(IMC[f.img]?`<img src="${esc(IMC[f.img])}" alt="">`:'กำลังโหลด…'):'ไม่มีรูป'}</div><div class="cap"><b>${esc(f.title)}</b><br><span class="small">${esc(f.cat||'')} ${esc(th(f.date))}</span></div></button>`).join('')}</div>`:'<p class="small">ถ่ายรูปผลแล็บ ใบนัด หรือแคปหน้าจอ PDF แล้วเก็บไว้ที่นี่</p>';
+  for(const f of L){if(!f.img||IMC[f.img])continue;let u;try{u=await imgURL(f.img)}catch(e){u=null}const box=[...document.querySelectorAll('#docs [data-fimg]')].find(b=>b.dataset.fimg===f.img);if(box)box.innerHTML=u?`<img src="${esc(u)}" alt="">`:'โหลดรูปไม่ได้'}
+}
+
+function monthsBack(n){const out=[];const d=new Date();d.setDate(1);for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(iso(x).slice(0,7))}return out}
+function rSum(){
+  const c=cyc(),t=today(),from=addM(t,-sumN);
+  const ills=by('ill').filter(r=>isD(r.start)&&r.start>=from);
+  let illDays=0;const mm=monthsBack(sumN);
+  const rows=mm.map(mk=>{const [y,m]=mk.split('-').map(Number);const dn=new Date(y,m,0).getDate();let id=0,pdays=0;for(let i=1;i<=dn;i++){const s=mk+'-'+pad(i);if(s>t)break;if(illOn(s))id++;if(inPeriod(s,c))pdays++}illDays+=id;const ds=by('daily').filter(d=>(d.date||'').startsWith(mk));const sl=ds.map(d=>d.sleep).filter(x=>x!==''&&x!=null).map(Number);const stv=ds.map(d=>d.stress).filter(Boolean).map(Number);return {mk,m,y,id,pdays,sl:sl.length?r1(mean(sl)):null,st:stv.length?r1(mean(stv)):null}});
+  const maxI=Math.max(1,...rows.map(r=>r.id));
+  const ph=[0,0,0,0,0];ills.forEach(r=>ph[phaseOf(r.start,c)]++);
+  const phMax=Math.max(1,...ph);
+  const tagC={};ills.forEach(r=>(r.tags||[]).forEach(g=>tagC[g]=(tagC[g]||0)+1));
+  const top=Object.entries(tagC).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const daily=by('daily');
+  const allS=daily.map(d=>d.sleep).filter(x=>x!==''&&x!=null).map(Number),allT=daily.map(d=>d.stress).filter(Boolean).map(Number);
+  const bS=[],bT=[];by('ill').forEach(r=>{if(!isD(r.start))return;daily.forEach(d=>{const x=diff(d.date,r.start);if(x>=1&&x<=3){if(d.sleep!==''&&d.sleep!=null)bS.push(Number(d.sleep));if(d.stress)bT.push(Number(d.stress))}})});
+  let ins='';
+  if(bS.length>=2&&allS.length>=5)ins+=`<p style="margin:0 0 6px">ช่วง 3 วันก่อนป่วย นอนเฉลี่ย <b>${r1(mean(bS))} ชม.</b> เทียบกับปกติ ${r1(mean(allS))} ชม.</p>`;
+  if(bT.length>=2&&allT.length>=5)ins+=`<p style="margin:0 0 6px">ช่วง 3 วันก่อนป่วย ความเครียดเฉลี่ย <b>${r1(mean(bT))}/5</b> เทียบกับปกติ ${r1(mean(allT))}/5</p>`;
+  if(!ins)ins='<p class="small" style="margin:0">จดการนอนและความเครียดในหมวด "ประจำวัน" สักระยะ แล้วที่นี่จะเปรียบเทียบให้ว่าก่อนป่วยคุณนอนน้อยหรือเครียดกว่าปกติหรือเปล่า</p>';
+  const W=dsc(by('vital').filter(v=>v.weight),'date').slice(0,12).reverse();
+  const em=S.em||{};
+  $('#v-sum').innerHTML=`<div class="card soft"><div class="row sb"><h2 style="margin:0">ภาพรวมย้อนหลัง</h2><div class="seg" role="group" aria-label="ช่วงเวลา" style="flex:0 1 auto">${[3,6,12].map(n=>`<button data-n="${n}" aria-pressed="${sumN===n}">${n} เดือน</button>`).join('')}</div></div>
+  <div class="stats" style="margin-top:12px"><div class="stat" style="background:var(--card)"><div class="v">${ills.length}</div><div class="l">ครั้งที่ป่วย</div></div><div class="stat" style="background:var(--card)"><div class="v">${illDays}</div><div class="l">วันที่ป่วยรวม</div></div><div class="stat" style="background:var(--card)"><div class="v">${ills.filter(r=>r.doctor).length}</div><div class="l">ครั้งที่พบแพทย์</div></div><div class="stat" style="background:var(--card)"><div class="v">${c.n?c.avg:'–'}</div><div class="l">รอบเดือนเฉลี่ย (วัน)</div></div></div></div>
+  <div class="grid two" style="margin-top:14px">
+  <div class="card"><h2>ป่วยช่วงไหนของรอบเดือน</h2><div class="bars">${PH.map((p,i)=>ph[i]||i<4?`<div class="br"><span>${p}</span><div class="tr"><div class="fl" style="width:${ph[i]/phMax*100}%"></div></div><span class="n">${ph[i]}</span></div>`:'').join('')}</div><p class="small">นับจากวันที่เริ่มป่วยแต่ละครั้ง ถ้าแท่ง "7 วันก่อนมีประจำเดือน" สูงเด่น อาจเกี่ยวกับฮอร์โมน ลองเล่าให้แพทย์ฟัง</p></div>
+  <div class="card"><h2>ป่วยกับการนอนและความเครียด</h2>${ins}<table style="margin-top:8px"><thead><tr><th>เดือน</th><th>วันป่วย</th><th class="num">นอน (ชม.)</th><th class="num">เครียด</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="nowrap">${MS[r.m-1]} ${String(r.y+543).slice(2)}</td><td><span class="mini" style="width:${r.id/maxI*70}px"></span>${r.id}</td><td class="num">${r.sl??'–'}</td><td class="num">${r.st??'–'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h2>อาการที่เป็นบ่อย</h2>${top.length?`<div class="bars">${top.map(([g,n])=>`<div class="br"><span>${ic(g)}${esc(g)}</span><div class="tr"><div class="fl" style="width:${n/top[0][1]*100}%;background:var(--berry)"></div></div><span class="n">${n}</span></div>`).join('')}</div>`:'<p class="small">ยังไม่มีข้อมูลการเจ็บป่วยในช่วงนี้</p>'}
+  ${W.length>=2?`<h3 style="margin-top:16px">น้ำหนัก</h3><div class="fig" id="wfig" style="min-height:140px;margin-top:6px"><svg id="wsvg" role="img" aria-label="กราฟน้ำหนัก"></svg></div>`:''}</div>
+  <div class="card"><h2>สรุปก่อนไปหาหมอ</h2><p class="small" style="margin-top:0">รวมรอบเดือน การเจ็บป่วย ยา ค่าร่างกาย และอาการ ${sumN} เดือนล่าสุด เปิดให้แพทย์ดูในมือถือหรือคัดลอกไปวางได้</p><button class="btn teal" id="mkSum" style="width:100%">สร้างสรุปสำหรับแพทย์</button></div>
+  <div class="card"><div class="row sb"><h2 style="margin:0">ข้อมูลฉุกเฉิน</h2><button class="btn" id="edEm">แก้ไข</button></div>${Object.values(em).some(Boolean)?`<table style="margin-top:6px"><tbody>${[['กรุ๊ปเลือด',em.blood],['แพ้ยา/อาหาร',em.allergy],['โรคประจำตัว',em.cond],['ยาที่ใช้อยู่',activeMeds().map(m=>m.name).join(', ')],['ผู้ติดต่อ',[em.contact,em.phone].filter(Boolean).join(' · ')],['โรงพยาบาล',em.hosp],['อื่น ๆ',em.note]].filter(x=>x[1]).map(x=>`<tr><th style="width:8.5em">${x[0]}</th><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table>`:'<p class="small">ใส่กรุ๊ปเลือด ยาที่แพ้ โรคประจำตัว และเบอร์ผู้ติดต่อ เผื่อจำเป็นต้องใช้</p>'}</div>
+  <div class="card"><h2>ความเป็นส่วนตัว</h2><p class="small" style="margin-top:0">ข้อมูลทั้งหมดเก็บใน Google Sheets ของคุณ แยกแท็บตามหมวด ส่วนรูปเก็บในโฟลเดอร์ "สมุดสุขภาพ - รูปภาพ" ใน Google Drive คนที่เปิดได้มีแค่บัญชี Google ของคุณ</p><div class="row">${S.pinHash?`<button class="btn" id="lockNow">ล็อกตอนนี้</button><button class="btn" id="setPin">เปลี่ยน PIN</button><button class="btn del" id="rmPin">ยกเลิก PIN</button>`:`<button class="btn pri" id="setPin">ตั้งรหัส PIN</button>`}</div></div>
+  </div>`;
+  if(W.length>=2)drawW(W);
+}
+let wro;
+function drawW(W){
+  const s=$('#wsvg');if(!s)return;
+  const draw=()=>{const Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;const v=W.map(x=>Number(x.weight)),mn=Math.min(...v)-1,mx=Math.max(...v)+1,p=28;const X=i=>p+i*(Wd-p*2)/(v.length-1),Y=y=>H-22-(y-mn)/(mx-mn)*(H-44);const pts=v.map((y,i)=>X(i)+','+Y(y)).join(' ');
+    s.innerHTML=`<polyline points="${pts}" style="fill:none;stroke:var(--berry);stroke-width:2.5;stroke-linejoin:round"/>${v.map((y,i)=>`<circle cx="${X(i)}" cy="${Y(y)}" r="4" style="fill:var(--berry)"/>`).join('')}<text x="${X(0)}" y="${Y(v[0])-10}" font-size="12" style="fill:var(--mute)" text-anchor="start">${v[0]}</text><text x="${X(v.length-1)}" y="${Y(v[v.length-1])-10}" font-size="13" font-weight="600" style="fill:var(--ink)" text-anchor="end">${v[v.length-1]} กก.</text><text x="${X(0)}" y="${H-4}" font-size="11" style="fill:var(--mute)">${esc(thS(W[0].date))}</text><text x="${X(v.length-1)}" y="${H-4}" font-size="11" style="fill:var(--mute)" text-anchor="end">${esc(thS(W[W.length-1].date))}</text>`};
+  if(wro)wro.disconnect();wro=new ResizeObserver(draw);wro.observe(s);draw();
+}
+
+function summaryText(){
+  const c=cyc(),t=today(),from=addM(t,-sumN),em=S.em||{},L=[];
+  L.push('สรุปข้อมูลสุขภาพ '+th(from)+' – '+th(t));
+  if(em.name)L.push('ชื่อ: '+em.name);
+  const e=[em.blood&&'กรุ๊ปเลือด '+em.blood,em.allergy&&'แพ้: '+em.allergy,em.cond&&'โรคประจำตัว: '+em.cond].filter(Boolean);if(e.length)L.push(e.join(' | '));
+  L.push('','■ รอบเดือน');
+  const ps=c.list.filter(p=>p.start>=from);
+  if(c.list.length){L.push('รอบเฉลี่ย '+(c.n?c.avg+' วัน':'ยังไม่พอคำนวณ')+' · มีประจำเดือนเฉลี่ย '+c.avgDur+' วัน · ครั้งล่าสุดเริ่ม '+th(c.last.start));ps.forEach(p=>L.push('- '+th(p.start)+(p.dur?' มา '+p.dur+' วัน':'')+(p.len?' รอบ '+p.len+' วัน':'')+(p.flow?' ปริมาณ'+p.flow:'')+(p.pain!=null&&p.pain!==''?' ปวด '+p.pain+'/10':'')+(p.clots?' มีลิ่มเลือด':'')+((p.pms||[]).length?' อาการ: '+p.pms.join(', '):'')))}else L.push('ไม่มีข้อมูล');
+  L.push('','■ การเจ็บป่วย');
+  const il=asc(by('ill').filter(r=>isD(r.start)&&r.start>=from),'start');
+  if(il.length)il.forEach(r=>L.push('- '+th(r.start)+(isD(r.end)?' ('+(diff(r.start,r.end)+1)+' วัน)':' (ยังไม่หาย)')+': '+[(r.tags||[]).map(g=>r.sd&&r.sd[g]?g+' ('+r.sd[g]+')':g).join(', '),r.detail,sevTxt(r.sev),r.doctor&&'พบแพทย์'+(isD(r.dvdate)?' '+th(r.dvdate):''),r.dx&&'วินิจฉัย: '+r.dx,r.place&&'ที่ '+r.place,r.meds&&'ยา: '+r.meds,Array.isArray(r.imgs)&&r.imgs.length&&'มีรูปยา '+r.imgs.length+' รูปในสมุด'].filter(Boolean).join(' · ')+' ['+PH[phaseOf(r.start,c)]+']'));else L.push('ไม่มี');
+  L.push('','■ ยา / วิตามิน / ฮอร์โมนที่ใช้อยู่');
+  const am=activeMeds();if(am.length)am.forEach(m=>L.push('- '+[m.name,m.cat,m.dose,m.when,m.why&&'เพื่อ '+m.why,isD(m.start)&&'เริ่ม '+th(m.start),m.sfx&&'ผลข้างเคียง: '+m.sfx].filter(Boolean).join(' · ')));else L.push('ไม่มี');
+  const sy=by('sym').filter(s=>s.date>=from),sc={};sy.forEach(s=>(s.tags||[]).forEach(g=>sc[g]=(sc[g]||0)+1));
+  L.push('','■ อาการที่บันทึก (จำนวนครั้ง)');L.push(Object.keys(sc).length?Object.entries(sc).sort((a,b)=>b[1]-a[1]).map(([g,n])=>g+' '+n).join(', '):'ไม่มี');
+  const v=asc(by('vital').filter(x=>x.date>=from),'date');
+  L.push('','■ ค่าร่างกาย');
+  if(v.length){const lw=v.filter(x=>x.weight);if(lw.length)L.push('น้ำหนัก '+lw[0].weight+' → '+lw[lw.length-1].weight+' กก.');const bp=v.filter(x=>x.sys);if(bp.length)L.push('ความดัน: '+bp.slice(-5).map(x=>x.sys+'/'+(x.dia||'-')+' ('+thS(x.date)+')').join(', '));const tp=v.filter(x=>x.temp);if(tp.length)L.push('อุณหภูมิสูงสุด '+Math.max(...tp.map(x=>Number(x.temp)))+' °C')}else L.push('ไม่มี');
+  const d=by('daily').filter(x=>x.date>=from);
+  if(d.length){const sl=d.map(x=>x.sleep).filter(x=>x!==''&&x!=null).map(Number),st=d.map(x=>x.stress).filter(Boolean).map(Number);L.push('','■ ชีวิตประจำวัน ('+d.length+' วันที่จด)');L.push([sl.length&&'นอนเฉลี่ย '+r1(mean(sl))+' ชม.',st.length&&'ความเครียดเฉลี่ย '+r1(mean(st))+'/5'].filter(Boolean).join(' · '))}
+  const b=dsc(by('breast').filter(x=>x.date>=from),'date');
+  L.push('','■ ตรวจเต้านมด้วยตัวเอง');L.push(b.length?b.map(x=>th(x.date)+' '+x.res+((x.what||[]).length?' ('+x.what.join(', ')+(x.side?' '+x.side:'')+')':'')).join('; '):'ไม่มีบันทึก');
+  const s=screens().filter(x=>isD(x.last));
+  if(s.length){L.push('','■ ตรวจคัดกรอง / วัคซีน');s.forEach(x=>L.push('- '+x.name+' ล่าสุด '+th(x.last)+(x.note?' · '+x.note:'')))}
+  const A=alerts();if(A.length){L.push('','■ ข้อสังเกตจากระบบ');A.forEach(a=>L.push('- '+a[1]))}
+  return L.join('\n');
+}
+
+function render(){
+  band();
+  ({home:rHome,cycle:rCycle,log:rLog,care:rCare,sum:rSum})[view]();
+}
+function go(v){view=v;document.body.classList.toggle('view-x',v!=='home');document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});render();window.scrollTo(0,0)}
+
+/* ---------- forms ---------- */
+function fieldHTML(f,v,src){
+  const h=fieldInner(f,v,src||{});
+  return f.show?h.replace('<div class="fld"',`<div class="fld" data-show="${f.show}"${(src||{})[f.show]?'':' hidden'}`):h;
+}
+function detHTML(sym,val){return `<div class="fld det" style="margin:6px 0 4px"><input type="text" data-sd="${esc(sym)}" value="${esc(val||'')}" placeholder="รายละเอียด${esc(sym)}" aria-label="รายละเอียด ${esc(sym)}"></div>`}
+function fieldInner(f,v,src){
+  const id='f_'+f.k;
+  const val=v??(f.def?f.def():'');
+  const lab=`<label for="${id}">${esc(f.l)}</label>`;
+  switch(f.t){
+    case 'date':return `<div class="fld">${lab}<input type="date" id="${id}" data-k="${f.k}" value="${esc(isD(val)?val:'')}"${f.req?' required':''}></div>`;
+    case 'text':return `<div class="fld">${lab}<input type="text" id="${id}" data-k="${f.k}" value="${esc(val)}"${f.req?' required':''}></div>`;
+    case 'area':return `<div class="fld">${lab}<textarea id="${id}" data-k="${f.k}">${esc(val)}</textarea></div>`;
+    case 'num':return `<div class="fld">${lab}<div class="unit"><input type="number" inputmode="decimal" id="${id}" data-k="${f.k}" step="${f.step||1}" value="${esc(val)}"><span>${esc(f.u||'')}</span></div></div>`;
+    case 'seg':return `<div class="fld"><span class="lb">${esc(f.l)}</span><div class="seg" data-k="${f.k}" data-t="seg">${f.o.map(o=>`<button type="button" data-v="${esc(o)}" aria-pressed="${val===o}">${esc(o)}</button>`).join('')}</div></div>`;
+    case 'scale':return `<div class="fld"><span class="lb">${esc(f.l)}</span><div class="seg" data-k="${f.k}" data-t="scale">${f.o.map((o,i)=>`<button type="button" data-v="${i+1}" aria-pressed="${Number(val)===i+1}">${esc(o)}</button>`).join('')}</div></div>`;
+    case 'range':{const set=val!==''&&val!=null;return `<div class="fld">${lab}<div class="rng"><input type="range" id="${id}" min="0" max="10" step="1" data-k="${f.k}" data-set="${set?1:0}" value="${set?Number(val):0}"><output id="o_${f.k}">${set?Number(val):'–'}</output></div></div>`}
+    case 'check':return `<div class="fld"><label class="ck"><input type="checkbox" data-k="${f.k}"${val?' checked':''}>${esc(f.l)}</label></div>`;
+    case 'tags':{const a=Array.isArray(val)?val:[];return `<div class="fld"><span class="lb">${esc(f.l)}</span><div class="chips" data-k="${f.k}" data-t="tags">${f.o.map(o=>`<button type="button" class="chip" data-v="${esc(o)}" aria-pressed="${a.includes(o)}">${ic(o)}${esc(o)}</button>`).join('')}</div></div>`}
+    case 'tagg':{const a=Array.isArray(val)?val:[];const D=(f.det&&src[f.det])||{};const known=Object.values(f.g).flat();const extra=a.filter(x=>!known.includes(x));const G=extra.length?{...f.g,'ที่เคยบันทึกไว้':extra}:f.g;return `<div class="fld"><span class="lb">${esc(f.l)}</span><div data-k="${f.k}" data-t="tags"${f.det?` data-det="${f.det}"`:''}>${Object.entries(G).map(([g,o])=>`<div class="grp">${GICO[g]?GICO[g]+' ':''}${esc(g)}</div><div class="chips">${o.map(x=>`<button type="button" class="chip" data-v="${esc(x)}" aria-pressed="${a.includes(x)}">${ic(x)}${esc(x)}</button>`).join('')}</div>${f.det?`<div class="dets">${o.filter(x=>a.includes(x)).map(x=>detHTML(x,D[x])).join('')}</div>`:''}`).join('')}</div></div>`}
+    case 'n10':{const n=typeof val==='number'?val:null;const old=typeof val==='string'&&val?`<span class="small">เดิมบันทึกไว้ว่า "${esc(val)}" เลือกตัวเลขเพื่อเปลี่ยน</span>`:'';return `<div class="fld"><span class="lb">${esc(f.l)}</span><div class="seg s10" data-k="${f.k}" data-t="scale">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<button type="button" data-v="${i}" aria-pressed="${n===i}">${i}</button>`).join('')}</div>${old}</div>`}
+    case 'images':return `<div class="fld"><span class="lb">${esc(f.l)}</span><div class="thumbs" id="thumbs"></div><label class="btn addimg"><span aria-hidden="true">📷</span> เพิ่มรูปยา<input type="file" accept="image/*" multiple data-imgs="1" hidden></label><span class="small" id="imgMsg" style="display:block;margin-top:6px">ถ่ายแผงยา ซองยา ขวด หรือฉลาก ได้สูงสุด ${MAXI} รูป</span></div>`;
+    case 'image':return `<div class="fld">${lab}<input type="file" id="${id}" accept="image/*" data-img="1"><div class="prev" id="imgPrev">${imgSrc(val)?`<img src="${esc(imgSrc(val))}" alt="">`:''}</div><span class="small">เป็นไฟล์ PDF ให้แคปหน้าจอแล้วเลือกรูปแทน</span></div>`;
+  }
+  return '';
+}
+function readForm(spec){
+  const o={},b=$('#shB');
+  for(const f of spec.f){
+    if(f.t==='seg'){const x=b.querySelector(`[data-k="${f.k}"] [aria-pressed=true]`);o[f.k]=x?x.dataset.v:''}
+    else if(f.t==='scale'||f.t==='n10'){const x=b.querySelector(`[data-k="${f.k}"] [aria-pressed=true]`);o[f.k]=x?Number(x.dataset.v):null}
+    else if(f.t==='tags'||f.t==='tagg'){o[f.k]=[...b.querySelectorAll(`[data-k="${f.k}"] [aria-pressed=true]`)].map(x=>x.dataset.v);if(f.det){const D={};b.querySelectorAll(`[data-k="${f.k}"] [data-sd]`).forEach(i=>{const v=i.value.trim();if(v&&o[f.k].includes(i.dataset.sd))D[i.dataset.sd]=v});o[f.det]=D}}
+    else if(f.t==='range'){const x=b.querySelector(`[data-k="${f.k}"]`);o[f.k]=x.dataset.set==='1'?Number(x.value):null}
+    else if(f.t==='check'){o[f.k]=b.querySelector(`[data-k="${f.k}"]`).checked}
+    else if(f.t==='num'){const x=b.querySelector(`[data-k="${f.k}"]`).value;o[f.k]=x===''?null:Number(x)}
+    else if(f.t==='image'){o[f.k]=pendImg}
+    else if(f.t==='images'){}
+    else o[f.k]=b.querySelector(`[data-k="${f.k}"]`).value.trim();
+  }
+  return o;
+}
+const MAXI=10;let IM=[],IMdel=[];const IMC={};
+async function initImgs(rec){IM=[];IMdel=[];const ids=(rec&&Array.isArray(rec.imgs))?rec.imgs:[];IM=ids.map(id=>({id,url:IMC[id]||null}));renderThumbs();for(const it of IM){if(it.url||!COL)continue;try{it.url=await imgURL(it.id)}catch(e){it.url='x'}renderThumbs()}}
+function renderThumbs(){const el=$('#thumbs');if(!el)return;el.innerHTML=IM.map((it,i)=>`<div class="th">${it.url&&it.url!=='x'?`<button type="button" class="v" data-vw="${i}" aria-label="ดูรูปที่ ${i+1}"><img src="${esc(it.url)}" alt=""></button>`:`<div class="ld">${it.url==='x'?'โหลดรูปไม่ได้':'กำลังโหลด…'}</div>`}<button type="button" class="rm" data-rmi="${i}" aria-label="ลบรูปที่ ${i+1}">×</button></div>`).join('')}
+async function saveImgs(parent){
+  if(!COL){toast('ยังเชื่อมต่อที่เก็บข้อมูลไม่ได้');return null}
+  if(IM.some(it=>!it.id&&!it.url)){toast('รอให้รูปย่อเสร็จก่อนนะคะ');return null}
+  const ids=[];
+  try{
+    for(const it of IM){if(it.id){ids.push(it.id);continue}const id=await api('uploadImage',it.url,'ยา-'+parent);IMC[id]=it.url;it.id=id;ids.push(id)}
+    for(const id of IMdel){try{await api('trashImage',id)}catch(e){}delete IMC[id]}
+    IMdel=[];return ids;
+  }catch(e){toast(errMsg(e));return null}
+}
+let cur=null;
+function openForm(kind,rec,pre){
+  const spec=F[kind];cur={kind,rec};pendImg=rec?rec.img:undefined;
+  const src=rec||pre||{};
+  $('#shT').textContent=(rec?'แก้ไข':'')+spec.t;
+  $('#shB').innerHTML=`<form id="frm" novalidate>${spec.f.map(f=>fieldHTML(f,rec||pre?src[f.k]:undefined,src)).join('')}<div class="ft">${rec&&kind!=='emerg'?'<button type="button" class="btn del" id="del">ลบ</button>':''}<button type="submit" class="btn pri">บันทึก</button></div></form>`;
+  openSheet();
+  if(spec.f.some(f=>f.t==='images'))initImgs(rec);
+}
+function openSheet(){$('#sheet').hidden=false;document.body.style.overflow='hidden';$('#shB').scrollTop=0;$('.panel').scrollTop=0}
+function closeSheet(){$('#sheet').hidden=true;document.body.style.overflow='';cur=null;if(dirty){dirty=false;render()}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+function errMsg(e){return e&&e.code==='offline'?'ยังเชื่อมต่อ Google Sheets ไม่ได้':'บันทึกไม่สำเร็จ'+(e&&e.message?' ('+e.message+')':'')+' ลองอีกครั้ง'}
+
+async function save(kind,obj,id){
+  if(!COL){toast('ยังเชื่อมต่อ Google Sheets ไม่ได้');return false}
+  const old=id&&(recs.find(r=>r.id===id)||(files||[]).find(r=>r.id===id));
+  const body={...obj,kind,id:id||uid(),_t:(old&&old._t)||Date.now()};
+  for(const k in body)if(body[k]===undefined)delete body[k];
+  try{
+    if(kind==='file'&&typeof body.img==='string'&&body.img.startsWith('data:')){const fid=await api('uploadImage',body.img,'เอกสาร-'+(body.title||''));IMC[fid]=body.img;if(old&&old.img&&old.img!==fid)api('trashImage',old.img).catch(()=>{});body.img=fid}
+    await api('saveRec',body);upsert(body);return true;
+  }catch(e){toast(errMsg(e));return false}
+}
+async function saveSettings(){if(!COL)return false;try{await api('saveSettings',S);refresh();return true}catch(e){toast(errMsg(e));return false}}
+
+/* image compress */
+function compress(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight,mx=1500;const cv=document.createElement('canvas');let q=.72,out='';for(let i=0;i<7;i++){const s=Math.min(1,mx/Math.max(w,h));cv.width=Math.round(w*s);cv.height=Math.round(h*s);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);out=cv.toDataURL('image/jpeg',q);if(out.length<190000)break;if(q>.5)q-=.1;else mx=Math.round(mx*.8)}URL.revokeObjectURL(u);out.length<240000?res(out):rej()};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+
+/* PIN */
+async function hash(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('hs1:'+UID+':'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const ch of 'hs1:'+UID+':'+p)h=(h*31+ch.charCodeAt(0))|0;return 'x'+h}}
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}}
+function checkLock(){if(S.pinHash&&!unlocked&&ss('hs-unlock')!==S.pinHash){$('#lock').hidden=false;setTimeout(()=>$('#pin').focus(),60)}else{unlocked=true;$('#lock').hidden=true}}
+function pinForm(){
+  $('#shT').textContent=S.pinHash?'เปลี่ยนรหัส PIN':'ตั้งรหัส PIN';
+  $('#shB').innerHTML=`<form id="pinf"><p class="small" style="margin-top:0">ใช้ตัวเลข 4–8 หลัก ระบบจะถามรหัสทุกครั้งที่เปิดหน้านี้ใหม่ เป็นการล็อกกันคนเปิดเครื่องดู ถ้าลืมรหัส ให้เปิดชีตแท็บ "ตั้งค่า" แล้วลบข้อมูลในแถว pinHash</p><div class="fld"><label for="p1">รหัสใหม่</label><input type="password" id="p1" inputmode="numeric" maxlength="8"></div><div class="fld"><label for="p2">ยืนยันรหัส</label><input type="password" id="p2" inputmode="numeric" maxlength="8"></div><div class="small" id="perr" style="color:var(--red);min-height:22px"></div><div class="ft"><button class="btn pri" type="submit">บันทึกรหัส</button></div></form>`;
+  openSheet();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,tr[data-e]');if(!t)return;
+  if(t.closest('.nav')&&t.dataset.v){go(t.dataset.v);return}
+  if(t.dataset.vw){const it=IM[Number(t.dataset.vw)];if(it&&it.url){$('#vwI').src=it.url;$('#viewer').hidden=false}return}
+  if(t.id==='vwX'){$('#viewer').hidden=true;$('#vwI').removeAttribute('src');return}
+  if(t.dataset.rmi){const i=Number(t.dataset.rmi);const it=IM[i];if(it){if(it.id)IMdel.push(it.id);IM.splice(i,1);renderThumbs()}return}
+  if(t.id==='shX'){closeSheet();return}
+  if(t.id==='fab'){$('#shT').textContent='เพิ่มบันทึก';$('#shB').innerHTML=`<div class="quick" style="margin-bottom:8px">${Object.keys(KN).map(k=>`<button class="k-${k}" data-q="${k}"><i></i>${KN[k]}</button>`).join('')}</div>`;openSheet();return}
+  if(t.dataset.q){const k=t.dataset.q;let pre;if(k==='daily'){const ex=by('daily').find(d=>d.date===today());if(ex){openForm('daily',ex);return}}openForm(k,null,pre);return}
+  if(t.dataset.e){const r=recs.find(x=>x.id===t.dataset.e);if(r){openForm(r.kind,r)}return}
+  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.dataset.f){logF=t.dataset.f;rLog();return}
+  if(t.dataset.n){sumN=Number(t.dataset.n);rSum();return}
+  if(t.dataset.pre){const p=PRESETS[Number(t.dataset.pre)];openForm('screen',null,{name:p[0],cat:p[1],every:p[2]});return}
+  if(t.dataset.did){const r=recs.find(x=>x.id===t.dataset.did);if(r){t.disabled=true;const o={...r};delete o.id;o.last=today();if(isD(o.appt)&&o.appt<=today())o.appt='';if(await save('screen',o,r.id))toast('บันทึกว่าตรวจแล้ววันนี้')}return}
+  if(t.dataset.file){const f=(files||[]).find(x=>x.id===t.dataset.file);if(!f)return;$('#shT').textContent=f.title||'เอกสาร';$('#shB').innerHTML=`<div class="full" id="fullImg">${imgSrc(f.img)?`<img src="${esc(imgSrc(f.img))}" alt="${esc(f.title)}">`:(f.img?'<p class="small">กำลังโหลดรูป…</p>':'')}</div><p>${esc(f.cat||'')} · ${esc(th(f.date))}</p>${f.note?`<p class="small">${esc(f.note)}</p>`:''}<div class="ft"><button class="btn" id="edFile" data-id="${esc(f.id)}">แก้ไข / ลบ</button></div>`;openSheet();if(f.img&&!IMC[f.img])imgURL(f.img).then(u=>{const b=$('#fullImg');if(b)b.innerHTML=`<img src="${esc(u)}" alt="">`}).catch(()=>{const b=$('#fullImg');if(b)b.innerHTML='<p class="small">โหลดรูปไม่ได้</p>'});return}
+  if(t.id==='edFile'){const f=(files||[]).find(x=>x.id===t.dataset.id);if(f)openForm('file',f);return}
+  if(t.dataset.hday){selD=t.dataset.hday;if(selD.slice(0,7)!==homeM)homeM=selD.slice(0,7);rHome();const dp=$('#dayPanel');if(dp&&dp.getBoundingClientRect().top>innerHeight*.6)dp.scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(t.id==='hP'||t.id==='hN'){const [y,m]=homeM.split('-').map(Number);homeM=iso(new Date(y,m-1+(t.id==='hN'?1:-1),1)).slice(0,7);rHome();return}
+  if(t.id==='hToday'){selD=today();homeM=selD.slice(0,7);rHome();return}
+  if(t.dataset.pend){const r=recs.find(x=>x.id===t.dataset.pend);if(r){t.disabled=true;const o={...r};delete o.id;o.end=t.dataset.d;if(await save('period',o,r.id))toast('บันทึกวันสุดท้ายแล้ว')}return}
+  if(t.dataset.day){const d=t.dataset.day;const c=cyc();const inP=c.list.find(p=>d>=p.start&&d<=pEnd(p,c));$('#shT').textContent=th(d,{weekday:'long',day:'numeric',month:'long'});$('#shB').innerHTML=`<div class="quick" style="margin-bottom:8px">${inP?`<button class="k-period" data-e="${esc(inP.id)}"><i></i>แก้ไขรอบนี้</button>`:`<button class="k-period" data-qd="period"><i></i>ประจำเดือนเริ่มวันนี้</button>`}<button class="k-ill" data-qd="ill"><i></i>เริ่มป่วยวันนี้</button><button class="k-sym" data-qd="sym"><i></i>อาการผู้หญิง</button><button class="k-daily" data-qd="daily"><i></i>ประจำวัน</button></div>${by('ill').filter(r=>illOn(d)&&isD(r.start)&&d>=r.start&&d<=(isD(r.end)?r.end:today())).concat(by('sym').filter(s=>s.date===d)).length?`<ul class="list">${by('ill').filter(r=>isD(r.start)&&d>=r.start&&d<=(isD(r.end)?r.end:today())).concat(by('sym').filter(s=>s.date===d)).map(itemHTML).join('')}</ul>`:''}`;{const od=ovDay(d,c);if(od)$('#shB').insertAdjacentHTML('afterbegin',`<p class="small" style="margin:0 0 10px">${od===2?'🥚 วันไข่ตกโดยประมาณ':'🌱 อยู่ในช่วงไข่สุก (ประมาณ)'}</p>`)}$('#shB').dataset.day=d;openSheet();return}
+  if(t.dataset.qd){const d=t.dataset.d||$('#shB').dataset.day,k=t.dataset.qd;const key=k==='period'||k==='ill'||k==='med'?'start':'date';if(k==='daily'){const ex=by('daily').find(x=>x.date===d);if(ex){openForm('daily',ex);return}}openForm(k,null,{[key]:d});return}
+  if(t.id==='calP'||t.id==='calN'){const [y,m]=calM.split('-').map(Number);const d=new Date(y,m-1+(t.id==='calN'?1:-1),1);calM=iso(d).slice(0,7);rCycle();return}
+  if(t.id==='startToday'){const c=cyc();if(c.last&&diff(c.last.start,today())<15){toast('มีประจำเดือนที่เริ่ม '+thS(c.last.start)+' อยู่แล้ว ถ้าวันเริ่มผิด ให้แตะวันนั้นในปฏิทินเพื่อแก้ไข');return}if(await save('period',{start:today(),end:'',flow:'',pain:null,clots:false,pms:[],note:''}))toast('บันทึกวันแรกของประจำเดือนแล้ว');return}
+  if(t.id==='endToday'){const c=cyc();if(c.last){const o={...c.last};['id','len','dur'].forEach(k=>delete o[k]);o.end=today();if(await save('period',o,c.last.id))toast('บันทึกวันสุดท้ายแล้ว')}return}
+  if(t.id==='mkSum'){const txt=summaryText();$('#shT').textContent='สรุปสำหรับแพทย์';$('#shB').innerHTML=`<pre class="sum" id="sumTxt">${esc(txt)}</pre><div class="ft"><button class="btn teal" id="cpSum">คัดลอกข้อความ</button></div>`;openSheet();return}
+  if(t.id==='cpSum'){const txt=$('#sumTxt').textContent;try{await navigator.clipboard.writeText(txt);toast('คัดลอกแล้ว')}catch(err){const r=document.createRange();r.selectNodeContents($('#sumTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('เลือกข้อความแล้ว กดคัดลอกจากเมนูได้เลย')}return}
+  if(t.id==='edEm'){openForm('emerg',S.em||{});cur.rec=S.em||{};return}
+  if(t.id==='setPin'){pinForm();return}
+  if(t.id==='rmPin'){if(t.dataset.sure){delete S.pinHash;if(await saveSettings()){ss('hs-unlock',null);toast('ยกเลิก PIN แล้ว')}}else{t.dataset.sure=1;t.textContent='แตะอีกครั้งเพื่อยืนยัน'}return}
+  if(t.id==='lockNow'){unlocked=false;ss('hs-unlock',null);checkLock();return}
+  if(t.id==='del'){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='แตะอีกครั้งเพื่อลบ';return}const c0=cur;t.disabled=true;try{await api('deleteRec',c0.kind,c0.rec.id);removeLocal(c0.kind,c0.rec.id);closeSheet();toast('ลบแล้ว')}catch(err){toast('ลบไม่สำเร็จ')}return}
+  if(t.closest('.seg')&&t.closest('#shB')){const g=t.closest('.seg');const was=t.getAttribute('aria-pressed')==='true';g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));t.setAttribute('aria-pressed',String(!was));return}
+  if(t.classList.contains('chip')&&t.closest('#shB [data-t=tags]')){const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',String(on));const box=t.closest('[data-det]');if(box){const dets=t.parentElement.nextElementSibling;const sym=t.dataset.v;const ex=[...dets.querySelectorAll('[data-sd]')].find(i=>i.dataset.sd===sym);if(on&&!ex){const w=document.createElement('div');w.innerHTML=detHTML(sym,'');const order=[...t.parentElement.querySelectorAll('.chip[aria-pressed=true]')].map(c=>c.dataset.v);const after=[...dets.children].find(c=>order.indexOf(c.querySelector('[data-sd]').dataset.sd)>order.indexOf(sym));dets.insertBefore(w.firstElementChild,after||null);dets.querySelector(`[data-sd="${CSS.escape(sym)}"]`).focus()}else if(!on&&ex){ex.closest('.det').remove()}}return}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.type==='range'&&t.dataset.k){t.dataset.set='1';$('#o_'+t.dataset.k).textContent=t.value}
+  if(t.id==='logQ'){logQ=t.value;clearTimeout(rLog.h);rLog.h=setTimeout(()=>{const p=t.selectionStart;rLog();const n=$('#logQ');n.focus();try{n.setSelectionRange(p,p)}catch(x){}},250)}
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.type==='checkbox'&&t.dataset.k&&t.closest('#shB')){$('#shB').querySelectorAll(`[data-show="${t.dataset.k}"]`).forEach(w=>{w.hidden=!t.checked;const i=w.querySelector('input[type=date]');if(t.checked&&i&&!i.value){const st=$('#shB [data-k=start]');i.value=st&&st.value?st.value:today()}})}
+  if(t.dataset.imgs&&t.files&&t.files.length){const fs=[...t.files].slice(0,Math.max(0,MAXI-IM.length));if(t.files.length>fs.length)toast('เพิ่มได้สูงสุด '+MAXI+' รูปต่อการบันทึก 1 ครั้ง');t.value='';for(const fl of fs){const it={url:null};IM.push(it);renderThumbs();try{it.url=await compress(fl)}catch(x){IM.splice(IM.indexOf(it),1);toast('มีรูปที่ใช้ไม่ได้ ข้ามไปแล้ว')}renderThumbs()}return}
+  if(t.dataset.img&&t.files&&t.files[0]){$('#imgPrev').innerHTML='<span class="small">กำลังย่อรูป…</span>';try{pendImg=await compress(t.files[0]);$('#imgPrev').innerHTML=`<img src="${esc(pendImg)}" alt="">`}catch(x){pendImg=cur&&cur.rec?cur.rec.img:undefined;$('#imgPrev').innerHTML='<span class="small" style="color:var(--red)">ใช้รูปนี้ไม่ได้ ลองรูปอื่น</span>'}}
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.target;
+  if(f.id==='lockf'){const h=await hash($('#pin').value);if(h===S.pinHash){unlocked=true;ss('hs-unlock',h);$('#pin').value='';$('#pinerr').textContent='';checkLock()}else{$('#pinerr').textContent='รหัสไม่ถูกต้อง';$('#pin').value=''}return}
+  if(f.id==='pinf'){const a=$('#p1').value,b=$('#p2').value;if(!/^\d{4,8}$/.test(a)){$('#perr').textContent='ใช้ตัวเลข 4–8 หลัก';return}if(a!==b){$('#perr').textContent='รหัสสองช่องไม่ตรงกัน';return}S.pinHash=await hash(a);if(await saveSettings()){ss('hs-unlock',S.pinHash);unlocked=true;closeSheet();toast('ตั้งรหัส PIN แล้ว')}return}
+  if(f.id==='frm'&&cur){
+    const spec=F[cur.kind],o=readForm(spec);
+    for(const fl of spec.f)if(fl.req&&!o[fl.k]){toast('กรุณากรอก "'+fl.l+'"');return}
+    if(cur.kind==='period'&&isD(o.end)&&o.end<o.start){toast('วันสุดท้ายต้องไม่ก่อนวันแรก');return}
+    if(cur.kind==='ill'&&isD(o.end)&&o.end<o.start){toast('วันที่หายต้องไม่ก่อนวันที่เริ่มป่วย');return}
+    if(cur.kind==='file'&&!o.img){o.img=''}
+    const c0=cur;
+    if(cur.kind==='ill'){if(o.sev==null&&cur.rec&&typeof cur.rec.sev==='string')o.sev=cur.rec.sev;if(!o.doctor)o.dvdate=''}
+    const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='กำลังบันทึก…';
+    let ok;
+    if(c0.kind==='emerg'){S.em=o;ok=await saveSettings()}
+    else{const rid=(c0.rec&&c0.rec.id)||uid();if(F[c0.kind].f.some(x=>x.t==='images')){const r=await saveImgs(rid);if(!r){btn.disabled=false;btn.textContent='บันทึก';return}o.imgs=r}ok=await save(c0.kind,o,rid)}
+    if(ok){closeSheet();toast('บันทึกแล้ว')}else{btn.disabled=false;btn.textContent='บันทึก'}
+  }
+});
+document.addEventListener('pointerup',e=>{const t=e.target;if(t.type==='range'&&t.dataset.k){t.dataset.set='1';$('#o_'+t.dataset.k).textContent=t.value}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#viewer').hidden){$('#viewer').hidden=true;return}if(!$('#sheet').hidden)closeSheet()});
+$('#viewer').addEventListener('click',e=>{if(e.target.id==='viewer'){$('#viewer').hidden=true}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+
+window.__appStarted=true;
+/* ---------- boot ---------- */
+function status(m){const s=$('#status');if(m){s.textContent=m;s.hidden=false}else s.hidden=true}
+render();
+(async()=>{
+  const timer=setTimeout(()=>status('กำลังโหลดข้อมูลจาก Google Sheets นานกว่าปกติ…'),10000);
+  try{
+    const d=await api('getAll');
+    clearTimeout(timer);status('');
+    const all=(d&&d.recs)||[];
+    files=all.filter(r=>r.kind==='file');recs=all.filter(r=>r.kind!=='file');S=(d&&d.settings)||{};
+    COL=true;ready=true;checkLock();render();
+  }catch(e){clearTimeout(timer);status(e&&e.code==='offline'?'เปิดหน้านี้จากลิงก์เว็บแอปของ Google Apps Script เพื่อใช้งาน':'โหลดข้อมูลไม่สำเร็จ'+(e&&e.message?' ('+e.message+')':'')+' ลองเปิดใหม่อีกครั้ง');$('#headline').textContent='สมุดสุขภาพของฉัน'}
+})();
+}
+</script>
+</body>
+</html>
