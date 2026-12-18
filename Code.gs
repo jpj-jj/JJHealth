@@ -1,14 +1,13 @@
 /**
- * สมุดสุขภาพของฉัน — Google Apps Script + Google Sheets
- * ข้อมูลทั้งหมดเก็บในสเปรดชีตนี้ (แยกแท็บตามหมวด) รูปภาพเก็บในโฟลเดอร์ Google Drive ของคุณ
+ * สมุดสุขภาพของฉัน (JJHealth) — ส่วนหลังบ้านบน Google Apps Script
+ * หน้าแอปอยู่บน GitHub Pages ส่วนไฟล์นี้รับคำสั่งจากหน้าแอปแล้วอ่าน/เขียนข้อมูลในสเปรดชีตนี้
+ * รูปภาพเก็บในโฟลเดอร์ Google Drive ของคุณ
  *
- * ติดตั้งครั้งแรก: เลือกฟังก์ชัน setup แล้วกด "เรียกใช้" 1 ครั้ง
- * (สร้างแท็บทั้งหมด + นำเข้าข้อมูลเดิมจากแอปใน Claude)
+ * ติดตั้ง: เลือกฟังก์ชัน setup แล้วกด "เรียกใช้" 1 ครั้ง แล้วเปิด "บันทึกการดำเนินการ" เพื่อดูรหัสเชื่อมต่อ
+ * ดูรหัสอีกครั้ง: เรียกใช้ showApiKey   เปลี่ยนรหัสใหม่ (เช่น ทำมือถือหาย): เรียกใช้ resetApiKey
  */
 
 const IMG_FOLDER_NAME = 'สมุดสุขภาพ - รูปภาพ';
-// ลิงก์รูปไอคอน (ไฟล์ .png ที่เปิดดูได้แบบสาธารณะ เช่น raw.githubusercontent.com/...) เว้นว่างได้ถ้ายังไม่มี
-const ICON_URL = '';
 
 // [ชื่อฟิลด์, หัวคอลัมน์, ชนิด]  ชนิด: d=วันที่ n=ตัวเลข b=ใช่/ไม่ใช่ a=รายการ m=รายละเอียดอาการ i=รูปหลายรูป i1=รูปเดียว
 const SCHEMA = {
@@ -25,15 +24,36 @@ const SCHEMA = {
 const SETTINGS_SHEET = 'ตั้งค่า';
 const EM_FIELDS = [['name','ชื่อ-นามสกุล'],['blood','กรุ๊ปเลือด'],['allergy','ยา/อาหารที่แพ้'],['cond','โรคประจำตัว'],['contact','ผู้ติดต่อฉุกเฉิน'],['phone','เบอร์โทรผู้ติดต่อ'],['hosp','โรงพยาบาล / สิทธิการรักษา'],['note','อื่น ๆ']];
 
-/* ---------------- web app ---------------- */
+/* ---------------- API (เรียกจากหน้าแอปบน GitHub Pages) ---------------- */
+const API_FNS = { ping: ping, getAll: getAll, saveRec: saveRec, deleteRec: deleteRec, saveSettings: saveSettings, uploadImage: uploadImage, getImage: getImage, trashImage: trashImage };
+
 function doGet() {
-  const out = HtmlService.createHtmlOutputFromFile('index')
-    .setTitle('สมุดสุขภาพของฉัน')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
-  if (ICON_URL) { try { out.setFaviconUrl(ICON_URL); } catch (e) {} }
-  return out;
+  return json_({ ok: true, result: 'JJHealth API พร้อมใช้งาน (เปิดแอปจากลิงก์ GitHub Pages)' });
 }
+
+function doPost(e) {
+  let req;
+  try { req = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'คำขอไม่ถูกต้อง' }); }
+  const key = PropertiesService.getScriptProperties().getProperty('API_KEY');
+  if (!key) return json_({ ok: false, auth: true, error: 'ยังไม่ได้สร้างรหัสเชื่อมต่อ ให้เรียกใช้ฟังก์ชัน setup ใน Apps Script ก่อน' });
+  if (!req || typeof req.key !== 'string' || req.key !== key) { Utilities.sleep(1000); return json_({ ok: false, auth: true, error: 'รหัสเชื่อมต่อไม่ถูกต้อง' }); }
+  const fn = API_FNS[req.fn];
+  if (!fn) return json_({ ok: false, error: 'ไม่รู้จักคำสั่ง ' + req.fn });
+  try { return json_({ ok: true, result: fn.apply(null, Array.isArray(req.args) ? req.args : []) }); }
+  catch (err) { return json_({ ok: false, error: String(err && err.message || err) }); }
+}
+
+function ping() { return 'ok'; }
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function apiKey_(reset) {
+  const props = PropertiesService.getScriptProperties();
+  let k = props.getProperty('API_KEY');
+  if (!k || reset) { k = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40); props.setProperty('API_KEY', k); }
+  return k;
+}
+function showApiKey() { Logger.log('รหัสเชื่อมต่อ: ' + apiKey_(false)); }
+function resetApiKey() { Logger.log('รหัสเชื่อมต่อใหม่: ' + apiKey_(true) + '  (เครื่องที่ใช้รหัสเดิมจะเชื่อมต่อไม่ได้แล้ว)'); }
 
 /* ---------------- setup ---------------- */
 function setup() {
@@ -45,6 +65,7 @@ function setup() {
   const def = ss.getSheetByName('Sheet1') || ss.getSheetByName('ชีต1');
   if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
   Logger.log('ติดตั้งเสร็จ นำเข้าข้อมูลเดิม ' + n + ' รายการ');
+  Logger.log('รหัสเชื่อมต่อ (คัดลอกไปใส่ในหน้าแอปครั้งแรก): ' + apiKey_(false));
   return n;
 }
 
