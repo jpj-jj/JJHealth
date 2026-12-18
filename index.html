@@ -182,6 +182,35 @@ pre.sum{white-space:pre-wrap;font:14.5px/1.6 "Noto Sans Thai",sans-serif;backgro
 .lock .btn{width:100%;background:var(--berry);color:var(--onpri);border-color:var(--berry);font-weight:600}
 .lock .err{min-height:24px;font-size:14px}
 [hidden]{display:none!important}
+.view-doc .band,.view-doc .fab{display:none}
+.dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:12px}
+.dh h1{font-size:clamp(22px,5vw,30px)}
+.allergy{background:#d9434f;color:#fff;border-radius:16px;padding:12px 16px;font-weight:600;display:flex;gap:10px;align-items:flex-start}
+.allergy.none{background:var(--soft);color:var(--ink);font-weight:500}
+.idgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;margin-top:10px}
+.idgrid div{font-size:14px}.idgrid b{display:block;font-size:16px;color:var(--ink)}
+.tl{display:grid;grid-template-columns:2.9em repeat(31,minmax(0,1fr));gap:2px 1.5px;align-items:center;overflow:hidden}.tl>*{min-width:0}
+.tl .m{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.tl .n{font-size:9.5px;color:var(--mute);text-align:center;overflow:visible;white-space:nowrap}
+.tl i{display:block;aspect-ratio:1;border-radius:3px;background:var(--soft);position:relative}
+.tl i.p{background:var(--per)}.tl i.il{background:var(--teal)}.tl i.p.il{background:linear-gradient(135deg,var(--per) 50%,var(--teal) 50%)}
+.tl i.dv::after{content:'';position:absolute;inset:22%;border-radius:50%;background:#11353c;border:1.5px solid #fff}
+.tl i.f{opacity:.3}.tl i.x{visibility:hidden}.tl i.td{outline:2px solid var(--ink);outline-offset:-1px}
+.sev{display:flex;align-items:center;gap:6px;white-space:nowrap}.sev span{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#f3a326,#d9434f)}
+.medrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.medrow:first-child{border-top:0}
+.medrow .ph{flex:none;width:56px;height:56px;border-radius:12px;background:var(--c-med);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:24px}
+.medrow .ph img{width:100%;height:100%;object-fit:cover}
+.illrow{padding:12px 0;border-top:1px solid var(--line)}.illrow:first-of-type{border-top:0}
+.docfoot{font-size:12.5px;color:var(--mute);margin-top:14px}
+@media print{
+  @page{margin:12mm}
+  body{padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .nav,.fab,.band,.noprint,.toast,.sheet,.note,#status{display:none!important}
+  .view{display:none!important}#v-doc{display:block!important}
+  .card{box-shadow:none;break-inside:avoid;border-color:#ccc}
+  main{padding:0}.wrap{max-width:none;padding:0}
+  .grid.two{grid-template-columns:1fr 1fr}
+}
 @media (prefers-reduced-motion:no-preference){.ring .arc{transition:stroke-dasharray .6s ease}.panel{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
 </style>
 </head>
@@ -213,6 +242,7 @@ pre.sum{white-space:pre-wrap;font:14.5px/1.6 "Noto Sans Thai",sans-serif;backgro
   <section id="v-log" class="view" hidden></section>
   <section id="v-care" class="view" hidden></section>
   <section id="v-sum" class="view" hidden></section>
+  <section id="v-doc" class="view" hidden></section>
   <p class="note">สมุดนี้ช่วยจดและสังเกตแนวโน้ม ไม่ใช่การวินิจฉัยโรค หากมีอาการผิดปกติหรือรุนแรงควรพบแพทย์</p>
 </main>
 
@@ -559,11 +589,64 @@ function rSum(){
   <div class="card"><h2>ป่วยกับการนอนและความเครียด</h2>${ins}<table style="margin-top:8px"><thead><tr><th>เดือน</th><th>วันป่วย</th><th class="num">นอน (ชม.)</th><th class="num">เครียด</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="nowrap">${MS[r.m-1]} ${String(r.y+543).slice(2)}</td><td><span class="mini" style="width:${r.id/maxI*70}px"></span>${r.id}</td><td class="num">${r.sl??'–'}</td><td class="num">${r.st??'–'}</td></tr>`).join('')}</tbody></table></div>
   <div class="card"><h2>อาการที่เป็นบ่อย</h2>${top.length?`<div class="bars">${top.map(([g,n])=>`<div class="br"><span>${ic(g)}${esc(g)}</span><div class="tr"><div class="fl" style="width:${n/top[0][1]*100}%;background:var(--berry)"></div></div><span class="n">${n}</span></div>`).join('')}</div>`:'<p class="small">ยังไม่มีข้อมูลการเจ็บป่วยในช่วงนี้</p>'}
   ${W.length>=2?`<h3 style="margin-top:16px">น้ำหนัก</h3><div class="fig" id="wfig" style="min-height:140px;margin-top:6px"><svg id="wsvg" role="img" aria-label="กราฟน้ำหนัก"></svg></div>`:''}</div>
-  <div class="card"><h2>สรุปก่อนไปหาหมอ</h2><p class="small" style="margin-top:0">รวมรอบเดือน การเจ็บป่วย ยา ค่าร่างกาย และอาการ ${sumN} เดือนล่าสุด เปิดให้แพทย์ดูในมือถือหรือคัดลอกไปวางได้</p><button class="btn teal" id="mkSum" style="width:100%">สร้างสรุปสำหรับแพทย์</button></div>
+  <div class="card"><h2>สรุปก่อนไปหาหมอ</h2><p class="small" style="margin-top:0">รวมรอบเดือน การเจ็บป่วย ยา ค่าร่างกาย และอาการ ${sumN} เดือนล่าสุด เปิดให้แพทย์ดูในมือถือหรือคัดลอกไปวางได้</p><button class="btn teal" id="mkSum" style="width:100%">เปิดสรุปสำหรับแพทย์</button></div>
   <div class="card"><div class="row sb"><h2 style="margin:0">ข้อมูลฉุกเฉิน</h2><button class="btn" id="edEm">แก้ไข</button></div>${Object.values(em).some(Boolean)?`<table style="margin-top:6px"><tbody>${[['กรุ๊ปเลือด',em.blood],['แพ้ยา/อาหาร',em.allergy],['โรคประจำตัว',em.cond],['ยาที่ใช้อยู่',activeMeds().map(m=>m.name).join(', ')],['ผู้ติดต่อ',[em.contact,em.phone].filter(Boolean).join(' · ')],['โรงพยาบาล',em.hosp],['อื่น ๆ',em.note]].filter(x=>x[1]).map(x=>`<tr><th style="width:8.5em">${x[0]}</th><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table>`:'<p class="small">ใส่กรุ๊ปเลือด ยาที่แพ้ โรคประจำตัว และเบอร์ผู้ติดต่อ เผื่อจำเป็นต้องใช้</p>'}</div>
   <div class="card"><h2>ความเป็นส่วนตัว</h2><p class="small" style="margin-top:0">ข้อมูลทั้งหมดเก็บใน Google Sheets ของคุณ แยกแท็บตามหมวด ส่วนรูปเก็บในโฟลเดอร์ "สมุดสุขภาพ - รูปภาพ" ใน Google Drive หน้าเว็บนี้ไม่ได้เก็บข้อมูลไว้ และเครื่องที่ไม่มีรหัสเชื่อมต่อจะเปิดดูข้อมูลไม่ได้</p><div class="row"><button class="btn" id="cfgEdit">ตั้งค่าการเชื่อมต่อ</button>${S.pinHash?`<button class="btn" id="lockNow">ล็อกตอนนี้</button><button class="btn" id="setPin">เปลี่ยน PIN</button><button class="btn del" id="rmPin">ยกเลิก PIN</button>`:`<button class="btn pri" id="setPin">ตั้งรหัส PIN</button>`}</div></div>
   </div>`;
   if(W.length>=2)drawW(W);
+}
+function rDoc(){
+  const c=cyc(),t=today(),from=addM(t,-sumN),em=S.em||{};
+  const inRange=r=>isD(r.start)&&(r.start>=from||!isD(r.end)||r.end>=from);
+  const ills=asc(by('ill').filter(inRange),'start');
+  const pers=c.all.filter(p=>p.start>=from);
+  const mm=monthsBack(sumN);
+  let illDays=0;const dvSet=new Set(by('ill').map(r=>r.dvdate).filter(isD));
+  const rows=mm.map(mk=>{const [y,m]=mk.split('-').map(Number);const dn=new Date(y,m,0).getDate();let cells='';for(let i=1;i<=31;i++){if(i>dn){cells+='<i class="x"></i>';continue}const d=mk+'-'+pad(i);const ip=inPeriod(d,c),il=d<=t&&illOn(d);if(il&&d>=from)illDays++;cells+=`<i class="${[ip&&'p',il&&'il',dvSet.has(d)&&'dv',d>t&&'f',d===t&&'td'].filter(Boolean).join(' ')}" title="${esc(th(d))}"></i>`}return `<span class="m">${MS[m-1]} ${String(y+543).slice(2)}</span>${cells}`}).join('');
+  const nums='<span></span>'+Array.from({length:31},(_,i)=>`<span class="n">${[1,10,20,30].includes(i+1)?i+1:''}</span>`).join('');
+  const pains=pers.map(p=>p.pain).filter(x=>x!=null&&x!=='').map(Number);
+  const W=asc(by('vital').filter(v=>v.weight&&v.date>=from),'date');
+  const bp=asc(by('vital').filter(v=>v.sys&&v.date>=from),'date');
+  const tp=by('vital').filter(v=>v.temp&&v.date>=from).map(v=>Number(v.temp));
+  const dl=by('daily').filter(d=>d.date>=from),sl=dl.map(d=>d.sleep).filter(x=>x!==''&&x!=null).map(Number),st=dl.map(d=>d.stress).filter(Boolean).map(Number);
+  const tagC={};ills.forEach(r=>(r.tags||[]).forEach(g=>tagC[g]=(tagC[g]||0)+1));
+  const wC={};by('sym').filter(x=>x.date>=from).forEach(x=>(x.tags||[]).forEach(g=>wC[g]=(wC[g]||0)+1));pers.forEach(p=>(p.pms||[]).forEach(g=>wC[g]=(wC[g]||0)+1));
+  const bars=(o,col)=>{const e=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,8);if(!e.length)return '<p class="small" style="margin:0">ไม่มีบันทึก</p>';const mx=e[0][1];return `<div class="bars">${e.map(([g,n])=>`<div class="br"><span>${ic(g)}${esc(g)}</span><div class="tr"><div class="fl" style="width:${n/mx*100}%;background:${col}"></div></div><span class="n">${n}</span></div>`).join('')}</div>`};
+  const am=activeMeds();
+  const A=alerts();
+  const scr=screens().filter(x=>isD(x.last));
+  const kpi=(v,l,cls='')=>`<div class="stat ${cls}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  const wTxt=W.length>=2?`${W[0].weight} → ${W[W.length-1].weight}`:W.length?String(W[0].weight):'–';
+  $('#v-doc').innerHTML=`
+  <div class="dh noprint"><button class="btn" id="docBack">‹ กลับ</button><div class="seg" role="group" aria-label="ช่วงเวลา" style="flex:0 1 auto">${[3,6,12].map(n=>`<button data-dn="${n}" aria-pressed="${sumN===n}">${n} เดือน</button>`).join('')}</div></div>
+  <div class="dh"><div><h1>สรุปสุขภาพสำหรับแพทย์</h1><div class="small">ช่วง ${esc(th(from))} – ${esc(th(t))} · ผู้ป่วยบันทึกเอง</div></div><div class="row noprint"><button class="btn" id="docCopy">คัดลอกข้อความ</button><button class="btn pri" id="docPrint">พิมพ์ / บันทึก PDF</button></div></div>
+  <div class="grid">
+  <div class="${em.allergy?'allergy':'allergy none'}"><span aria-hidden="true">${em.allergy?'⚠️':'✓'}</span><div>${em.allergy?'แพ้: '+esc(em.allergy):'ไม่มีประวัติแพ้ยาหรืออาหารที่บันทึกไว้'}</div></div>
+  <div class="card"><div class="idgrid"><div>ชื่อ<b>${esc(em.name||'–')}</b></div><div>กรุ๊ปเลือด<b>${esc(em.blood||'–')}</b></div><div>โรคประจำตัว<b>${esc(em.cond||'ไม่มี')}</b></div><div>ผู้ติดต่อฉุกเฉิน<b>${esc([em.contact,em.phone].filter(Boolean).join(' · ')||'–')}</b></div><div>สิทธิการรักษา<b>${esc(em.hosp||'–')}</b></div></div></div>
+  <div class="stats s6">${kpi(ills.length,'ครั้งที่ป่วย')}${kpi(illDays,'วันที่ป่วยรวม')}${kpi(ills.filter(r=>r.doctor).length,'ครั้งที่พบแพทย์')}${kpi(c.n?c.avg+' วัน':'–','รอบเดือนเฉลี่ย')}${kpi(pains.length?r1(mean(pains))+'/10':'–','ปวดประจำเดือนเฉลี่ย')}${kpi(esc(wTxt),'น้ำหนัก (กก.)')}</div>
+  <div class="card"><h2>ไทม์ไลน์ประจำเดือนและการเจ็บป่วย</h2><div class="tl">${nums}${rows}</div>
+   <div class="legend"><span><i style="background:var(--per)"></i>มีประจำเดือน</span><span><i style="background:var(--teal)"></i>ป่วย</span><span><i style="background:linear-gradient(135deg,var(--per) 50%,var(--teal) 50%)"></i>ทั้งสองอย่าง</span><span><i style="background:#11353c;border-radius:50%"></i>พบแพทย์</span></div></div>
+  <div class="grid two">
+   <div class="card"><h2>ยาที่ใช้อยู่</h2>${am.length?am.map(m=>`<div class="medrow"><div class="ph">${Array.isArray(m.imgs)&&m.imgs.length?`<img data-mimg="${esc(m.imgs[0])}" alt="">`:'💊'}</div><div><b>${esc(m.name)}</b><span class="small" style="display:block">${esc([m.cat,m.dose,m.when,m.why&&'เพื่อ '+m.why,isD(m.start)&&'เริ่ม '+th(m.start)].filter(Boolean).join(' · '))}</span>${m.sfx?`<span class="small" style="display:block">ผลข้างเคียง: ${esc(m.sfx)}</span>`:''}</div></div>`).join(''):'<p class="small" style="margin:0">ไม่มียาที่ใช้ประจำ</p>'}</div>
+   <div class="card"><h2>ค่าร่างกายและชีวิตประจำวัน</h2><table><tbody>
+    <tr><th>ความดันล่าสุด</th><td>${bp.length?esc(bp.slice(-3).map(v=>v.sys+'/'+(v.dia||'-')+' ('+thS(v.date)+')').join(', ')):'–'}</td></tr>
+    <tr><th>น้ำหนัก</th><td>${W.length?esc(wTxt+' กก.'):'–'}</td></tr>
+    <tr><th>ไข้สูงสุด</th><td>${tp.length?Math.max(...tp)+' °C':'–'}</td></tr>
+    <tr><th>นอนเฉลี่ย</th><td>${sl.length?r1(mean(sl))+' ชม. ('+sl.length+' วันที่จด)':'–'}</td></tr>
+    <tr><th>ความเครียดเฉลี่ย</th><td>${st.length?r1(mean(st))+' / 5':'–'}</td></tr>
+   </tbody></table></div>
+  </div>
+  <div class="card"><h2>การเจ็บป่วย (${ills.length} ครั้ง)</h2>${ills.length?ills.map(r=>`<div class="illrow"><div class="row sb"><b class="nowrap">${esc(thS(r.start))}${isD(r.end)?' – '+esc(thS(r.end)):''}</b>${typeof r.sev==='number'?`<div class="sev"><span style="width:${r.sev*6}px"></span>รุนแรง ${r.sev}/10</div>`:(r.sev?`<span class="small">รุนแรง${esc(r.sev)}</span>`:'')}</div>${isD(r.end)?'':'<span class="small">ยังไม่ได้ใส่วันที่หาย</span>'}${r.dx?`<div style="margin-top:4px"><b>${esc(r.dx)}</b></div>`:''}<div style="margin-top:4px">${(r.tags||[]).map(g=>`<span class="tag">${ic(g)}${esc(g)}</span>`).join('')}</div>${r.sd&&Object.keys(r.sd).length?`<div class="small" style="margin-top:4px">${esc(Object.entries(r.sd).map(([k,v])=>k+': '+v).join(' · '))}</div>`:''}${r.detail?`<div class="small">${esc(r.detail)}</div>`:''}<div class="small" style="margin-top:4px">${esc([r.doctor&&('พบแพทย์'+(isD(r.dvdate)?' '+thS(r.dvdate):'')),r.place,r.meds&&'ยา: '+String(r.meds).replace(/\n+/g,', ')].filter(Boolean).join(' · '))}</div>${r.note?`<div class="small">หมายเหตุ: ${esc(r.note)}</div>`:''}</div>`).join(''):'<p class="small" style="margin:0">ไม่มีบันทึกการเจ็บป่วยในช่วงนี้</p>'}</div>
+  <div class="card"><h2>รอบเดือน</h2>${pers.length?`<table><thead><tr><th>เริ่ม</th><th class="num">มา (วัน)</th><th class="num">รอบ (วัน)</th><th>ปริมาณ</th><th class="num">ปวด</th></tr></thead><tbody>${dsc(pers,'start').map(p=>`<tr><td>${esc(th(p.start))}${p.dup?' <span class="tag" style="background:var(--amberbg)">อาจบันทึกซ้ำ</span>':''}</td><td class="num" ${p.dur>7?'style="color:var(--red);font-weight:600"':''}>${p.dur??'–'}</td><td class="num" ${p.len&&(p.len<21||p.len>35)?'style="color:var(--red);font-weight:600"':''}>${p.len??'–'}</td><td>${esc(p.flow||'–')}${p.clots?' · ลิ่มเลือด':''}</td><td class="num" ${Number(p.pain)>=7?'style="color:var(--red);font-weight:600"':''}>${p.pain!=null&&p.pain!==''?esc(p.pain):'–'}</td></tr>`).join('')}</tbody></table><p class="small">รอบเฉลี่ย ${c.n?c.avg+' วัน':'ยังไม่พอคำนวณ'} · มีประจำเดือนเฉลี่ย ${c.avgDur} วัน · ตัวเลขสีแดง = นอกช่วงปกติ</p>`:'<p class="small" style="margin:0">ไม่มีบันทึกในช่วงนี้</p>'}</div>
+  <div class="grid two">
+   <div class="card"><h2>อาการป่วยที่เป็นบ่อย</h2>${bars(tagC,'var(--teal)')}</div>
+   <div class="card"><h2>อาการผู้หญิง / PMS</h2>${bars(wC,'var(--per)')}</div>
+  </div>
+  ${scr.length?`<div class="card"><h2>ตรวจคัดกรอง / วัคซีน</h2><table><tbody>${scr.map(x=>`<tr><th>${esc(x.name)}</th><td class="nowrap">ล่าสุด ${esc(th(x.last))}</td><td>${esc(x.note||'')}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${A.length?`<div class="card"><h2>ข้อสังเกตจากระบบ</h2>${alertHTML(A)}</div>`:''}
+  </div>
+  <p class="docfoot">สร้างเมื่อ ${esc(pd(t).toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'}))} จากสมุดสุขภาพของฉัน ข้อมูลทั้งหมดผู้ป่วยบันทึกเอง ไม่ใช่ผลการวินิจฉัย</p>`;
+  document.querySelectorAll('#v-doc [data-mimg]').forEach(async im=>{try{im.src=await imgURL(im.dataset.mimg)}catch(e){im.replaceWith('💊')}});
 }
 let wro;
 function drawW(W){
@@ -603,9 +686,9 @@ function summaryText(){
 
 function render(){
   band();
-  ({home:rHome,cycle:rCycle,log:rLog,care:rCare,sum:rSum})[view]();
+  ({home:rHome,cycle:rCycle,log:rLog,care:rCare,sum:rSum,doc:rDoc})[view]();
 }
-function go(v){view=v;document.body.classList.toggle('view-x',v!=='home');document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});render();window.scrollTo(0,0)}
+function go(v){view=v;document.body.classList.toggle('view-x',v!=='home');document.body.classList.toggle('view-doc',v==='doc');document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});render();window.scrollTo(0,0)}
 
 /* ---------- forms ---------- */
 function fieldHTML(f,v,src){
@@ -734,7 +817,11 @@ document.addEventListener('click',async e=>{
   if(t.id==='calP'||t.id==='calN'){const [y,m]=calM.split('-').map(Number);const d=new Date(y,m-1+(t.id==='calN'?1:-1),1);calM=iso(d).slice(0,7);rCycle();return}
   if(t.id==='startToday'){const c=cyc();if(c.last&&diff(c.last.start,today())<15){toast('มีประจำเดือนที่เริ่ม '+thS(c.last.start)+' อยู่แล้ว ถ้าวันเริ่มผิด ให้แตะวันนั้นในปฏิทินเพื่อแก้ไข');return}if(await save('period',{start:today(),end:'',flow:'',pain:null,clots:false,pms:[],note:''}))toast('บันทึกวันแรกของประจำเดือนแล้ว');return}
   if(t.id==='endToday'){const c=cyc();if(c.last){const o={...c.last};['id','len','dur'].forEach(k=>delete o[k]);o.end=today();if(await save('period',o,c.last.id))toast('บันทึกวันสุดท้ายแล้ว')}return}
-  if(t.id==='mkSum'){const txt=summaryText();$('#shT').textContent='สรุปสำหรับแพทย์';$('#shB').innerHTML=`<pre class="sum" id="sumTxt">${esc(txt)}</pre><div class="ft"><button class="btn teal" id="cpSum">คัดลอกข้อความ</button></div>`;openSheet();return}
+  if(t.id==='mkSum'){go('doc');return}
+  if(t.id==='docBack'){go('sum');return}
+  if(t.id==='docPrint'){try{window.print()}catch(x){toast('เครื่องนี้สั่งพิมพ์ไม่ได้')}return}
+  if(t.dataset.dn){sumN=Number(t.dataset.dn);rDoc();return}
+  if(t.id==='docCopy'){let ok=false;try{await navigator.clipboard.writeText(summaryText());ok=true;toast('คัดลอกข้อความสรุปแล้ว')}catch(x){}if(ok)return;const txt=summaryText();$('#shT').textContent='สรุปสำหรับแพทย์';$('#shB').innerHTML=`<pre class="sum" id="sumTxt">${esc(txt)}</pre><div class="ft"><button class="btn teal" id="cpSum">คัดลอกข้อความ</button></div>`;openSheet();return}
   if(t.id==='cpSum'){const txt=$('#sumTxt').textContent;try{await navigator.clipboard.writeText(txt);toast('คัดลอกแล้ว')}catch(err){const r=document.createRange();r.selectNodeContents($('#sumTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('เลือกข้อความแล้ว กดคัดลอกจากเมนูได้เลย')}return}
   if(t.id==='edEm'){openForm('emerg',S.em||{});cur.rec=S.em||{};return}
   if(t.id==='setPin'){pinForm();return}
